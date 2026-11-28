@@ -156,6 +156,7 @@ public class AnalyzeReportRenderer extends AbstractMavenReportRenderer {
 
     private static String coordinates(Artifact artifact) {
         // includes the type and the classifier, which can be all that tells two candidates apart
+        artifact.isSnapshot(); // normalise a timestamped snapshot version (MNG-2961)
         return artifact.getId();
     }
 

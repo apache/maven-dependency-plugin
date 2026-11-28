@@ -368,6 +368,7 @@ public abstract class AbstractAnalyzeMojo extends AbstractMojo {
             analysis = analysis.ignoreNonCompile();
         }
 
+        // Since analyzer 1.18.0 (#345), forcing keeps usages of used deps; restore the old order below 1.18.0.
         Map<Artifact, Set<DependencyUsage>> usages = usagesOf(analysis);
         Set<Artifact> usedDeclared = new LinkedHashSet<>(analysis.getUsedDeclaredArtifacts());
         Map<Artifact, Set<String>> usedUndeclaredWithClasses =
