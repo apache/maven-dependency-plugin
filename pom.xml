@@ -162,7 +162,7 @@ under the License.
     <dependency>
       <groupId>eu.maveniverse.maven.domtrip</groupId>
       <artifactId>domtrip-core</artifactId>
-      <version>1.8.0</version>
+      <version>1.9.0</version>
     </dependency>
 
     <!-- doxia -->
