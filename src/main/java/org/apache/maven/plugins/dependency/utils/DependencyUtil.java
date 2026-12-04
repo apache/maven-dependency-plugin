@@ -27,11 +27,18 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.StandardOpenOption;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.ArtifactUtils;
+import org.apache.maven.model.Dependency;
 import org.apache.maven.plugin.logging.Log;
+import org.apache.maven.project.MavenProject;
 
 /**
  * Utility class with static helper methods.
@@ -39,6 +46,32 @@ import org.apache.maven.plugin.logging.Log;
  * @author <a href="mailto:brianf@apache.org">Brian Fox</a>
  */
 public final class DependencyUtil {
+
+    /**
+     * Returns the resolved artifacts of the direct dependencies of the given project, in declaration order.
+     * Replaces the deprecated {@code MavenProject.getDependencyArtifacts()}.
+     *
+     * @param project the project
+     * @return the resolved artifacts that belong to dependencies declared by the project
+     */
+    public static Set<Artifact> getDirectDependencyArtifacts(MavenProject project) {
+        Set<Artifact> resolved = project.getArtifacts();
+        if (resolved == null || resolved.isEmpty()) {
+            return Collections.emptySet();
+        }
+        Map<String, Artifact> byKey = new HashMap<>();
+        for (Artifact artifact : resolved) {
+            byKey.put(artifact.getDependencyConflictId(), artifact);
+        }
+        Set<Artifact> direct = new LinkedHashSet<>();
+        for (Dependency dependency : project.getDependencies()) {
+            Artifact artifact = byKey.get(dependency.getManagementKey());
+            if (artifact != null) {
+                direct.add(artifact);
+            }
+        }
+        return direct;
+    }
 
     /**
      * Builds the file name. If removeVersion is set, then the file name must be reconstructed from the artifactId,
