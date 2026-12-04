@@ -30,6 +30,7 @@ import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.apache.maven.api.plugin.testing.MojoTest;
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.plugins.dependency.testUtils.DependencyArtifactStubFactory;
+import org.apache.maven.plugins.dependency.testUtils.DirectDependencies;
 import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -143,7 +144,7 @@ class TestRenderDependenciesMojo {
         final Set<Artifact> directArtifacts = stubFactory.getReleaseAndSnapshotArtifacts();
         artifacts.addAll(directArtifacts);
         project.setArtifacts(artifacts);
-        project.setDependencyArtifacts(directArtifacts);
+        DirectDependencies.declare(project, directArtifacts);
         project.setArtifact(stubFactory.createArtifact("g", "a", "1.0", "jar"));
     }
 }
