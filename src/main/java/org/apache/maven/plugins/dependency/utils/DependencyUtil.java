@@ -61,16 +61,32 @@ public final class DependencyUtil {
         }
         Map<String, Artifact> byKey = new HashMap<>();
         for (Artifact artifact : resolved) {
-            byKey.put(artifact.getDependencyConflictId(), artifact);
+            byKey.put(
+                    directDependencyKey(
+                            artifact.getGroupId(),
+                            artifact.getArtifactId(),
+                            artifact.getType(),
+                            artifact.getClassifier()),
+                    artifact);
         }
         Set<Artifact> direct = new LinkedHashSet<>();
         for (Dependency dependency : project.getDependencies()) {
-            Artifact artifact = byKey.get(dependency.getManagementKey());
+            Artifact artifact = byKey.get(directDependencyKey(
+                    dependency.getGroupId(),
+                    dependency.getArtifactId(),
+                    dependency.getType(),
+                    dependency.getClassifier()));
             if (artifact != null) {
                 direct.add(artifact);
             }
         }
         return direct;
+    }
+
+    // An empty classifier counts as none on both sides: Dependency.getManagementKey() would keep a trailing ':'.
+    private static String directDependencyKey(String groupId, String artifactId, String type, String classifier) {
+        String key = groupId + ":" + artifactId + ":" + type;
+        return classifier == null || classifier.isEmpty() ? key : key + ":" + classifier;
     }
 
     /**

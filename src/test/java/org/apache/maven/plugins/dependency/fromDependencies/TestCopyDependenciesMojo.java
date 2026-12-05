@@ -234,6 +234,7 @@ class TestCopyDependenciesMojo {
     @InjectMojo(goal = "copy-dependencies")
     @MojoParameter(name = "excludeTransitive", value = "true")
     void testNoTransitive(CopyDependenciesMojo mojo) throws Exception {
+        DirectDependencies.declare(mojo.getProject(), mojo.getProject().getArtifacts());
         mojo.execute();
 
         Set<Artifact> artifacts = mojo.getProject().getArtifacts();
