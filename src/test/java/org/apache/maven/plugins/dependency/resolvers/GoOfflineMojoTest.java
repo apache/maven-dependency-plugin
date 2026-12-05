@@ -50,6 +50,21 @@ class GoOfflineMojoTest {
 
     @Test
     @Basedir("/unit/go-offline-test")
+    @InjectMojo(goal = "go-offline", pom = "exclude-declared-scopes-plugin-config.xml")
+    void testExcludeDeclaredTestScope(GoOfflineMojo subject) throws Exception {
+        Set<Artifact> artifacts = new HashSet<>();
+        for (String scope : new String[] {"compile", "provided", "system", "runtime", "test"}) {
+            artifacts.add(anArtifactScope(STUB_ARTIFACT_VERSION, scope, scope));
+        }
+
+        Set<Artifact> selected = subject.getArtifactsFilter().filter(artifacts);
+
+        assertEquals(4, selected.size());
+        assertFalse(selected.stream().anyMatch(a -> "test".equals(a.getScope())));
+    }
+
+    @Test
+    @Basedir("/unit/go-offline-test")
     @InjectMojo(goal = "go-offline", pom = "exclude-plugin-config.xml")
     void testExcludeGroupIds(GoOfflineMojo subject) throws Exception {
         Artifact artifact1 = anArtifact(GROUP_EXCLUDE_PREFIX, DUMMY_ARTIFACT_NAME, STUB_ARTIFACT_VERSION);
