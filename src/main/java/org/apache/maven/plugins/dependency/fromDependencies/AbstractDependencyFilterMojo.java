@@ -44,6 +44,7 @@ import org.apache.maven.plugins.dependency.resolvers.ExcludeReactorProjectsArtif
 import org.apache.maven.plugins.dependency.utils.DependencyStatusSets;
 import org.apache.maven.plugins.dependency.utils.DependencyUtil;
 import org.apache.maven.plugins.dependency.utils.ResolverUtil;
+import org.apache.maven.plugins.dependency.utils.filters.DeclaredScopeFilter;
 import org.apache.maven.plugins.dependency.utils.filters.ExcludeOptionalArtifactsFilter;
 import org.apache.maven.plugins.dependency.utils.filters.GroupIdFilter;
 import org.apache.maven.plugins.dependency.utils.translators.ArtifactTranslator;
@@ -162,6 +163,26 @@ public abstract class AbstractDependencyFilterMojo extends AbstractDependencyMoj
      */
     @Parameter(property = "excludeScope", defaultValue = "")
     protected String excludeScope;
+
+    /**
+     * Comma-separated list of exact dependency scopes to include. An empty string includes all scopes.
+     * Matches the effective scope of each dependency, not a classpath threshold. Applied in addition to
+     * {@code includeScope}/{@code excludeScope}; {@code excludeDeclaredScopes} removes any listed scope.
+     *
+     * @since 3.12.0
+     */
+    @Parameter(property = "includeDeclaredScopes", defaultValue = "")
+    protected String includeDeclaredScopes;
+
+    /**
+     * Comma-separated list of exact dependency scopes to exclude. An empty string excludes no scopes.
+     * For example, {@code test} excludes test dependencies while keeping compile, provided, system and runtime.
+     * Applied in addition to {@code includeScope}/{@code excludeScope} and {@code includeDeclaredScopes}.
+     *
+     * @since 3.12.0
+     */
+    @Parameter(property = "excludeDeclaredScopes", defaultValue = "")
+    protected String excludeDeclaredScopes;
 
     /**
      * Comma-separated list of Classifiers to include. Empty string indicates include everything (default).
@@ -399,6 +420,10 @@ public abstract class AbstractDependencyFilterMojo extends AbstractDependencyMoj
         filter.addFilter(new ScopeFilter(
                 DependencyUtil.cleanToBeTokenizedString(this.includeScope),
                 DependencyUtil.cleanToBeTokenizedString(this.excludeScope)));
+
+        filter.addFilter(new DeclaredScopeFilter(
+                DependencyUtil.cleanToBeTokenizedString(this.includeDeclaredScopes),
+                DependencyUtil.cleanToBeTokenizedString(this.excludeDeclaredScopes)));
 
         filter.addFilter(new TypeFilter(
                 DependencyUtil.cleanToBeTokenizedString(this.includeTypes),

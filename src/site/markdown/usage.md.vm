@@ -382,6 +382,26 @@ mvn dependency:list -Dincludes=:::*-SNAPSHOT -Dexcludes=org.acme
 
 `org.springframework` matches that group id only; `org.springframework*` also matches groups such as `org.springframework.boot`.
 
+### Exact dependency scopes
+
+Since 3.12.0, `includeDeclaredScopes` and `excludeDeclaredScopes` select comma-separated exact scopes in the
+resolved dependency graph, as printed by `dependency:list`. They apply to the goals that accept
+`includeScope`/`excludeScope`, including `list`, `resolve`, `collect`, `resolve-sources`, `copy-dependencies`,
+`unpack-dependencies`, `build-classpath` and `go-offline`.
+
+For example, keep compile, provided, system and runtime dependencies while excluding test dependencies:
+
+```
+mvn dependency:list -DexcludeDeclaredScopes=test
+mvn dependency:copy-dependencies -DexcludeDeclaredScopes=test
+```
+
+`includeDeclaredScopes=provided,runtime` keeps just those scopes. Exclusions apply after inclusions, so adding
+`excludeDeclaredScopes=provided` keeps only runtime. These filters intersect the existing classpath thresholds:
+`includeScope=runtime` still includes compile and runtime, and adding `excludeDeclaredScopes=runtime` keeps only
+compile. Empty exact-scope filters leave the existing behavior unchanged. They do not change Maven's scope
+mediation or turn the result into a dependency tree: each artifact is filtered by its own effective scope.
+
 `dependency:resolve-sources`
 ----------------------------
 
