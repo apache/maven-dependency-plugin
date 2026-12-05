@@ -35,6 +35,7 @@ import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.dependency.testUtils.DependencyArtifactStubFactory;
+import org.apache.maven.plugins.dependency.testUtils.DirectDependencies;
 import org.apache.maven.plugins.dependency.utils.DependencyUtil;
 import org.apache.maven.plugins.dependency.utils.markers.DefaultFileMarkerHandler;
 import org.apache.maven.project.MavenProject;
@@ -129,6 +130,7 @@ class TestUnpackDependenciesMojo {
     @InjectMojo(goal = "unpack-dependencies")
     void testNoTransitive(UnpackDependenciesMojo mojo) throws Exception {
         mojo.excludeTransitive = true;
+        DirectDependencies.declare(mojo.getProject(), mojo.getProject().getArtifacts());
         mojo.execute();
         for (Artifact artifact : mojo.getProject().getArtifacts()) {
             assertUnpacked(mojo, artifact);
