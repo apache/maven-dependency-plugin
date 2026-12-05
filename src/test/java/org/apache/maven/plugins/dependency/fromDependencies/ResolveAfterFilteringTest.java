@@ -33,6 +33,7 @@ import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.DefaultArtifact;
 import org.apache.maven.artifact.handler.DefaultArtifactHandler;
 import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugins.dependency.testUtils.DirectDependencies;
 import org.apache.maven.plugins.dependency.utils.DependencyStatusSets;
 import org.apache.maven.plugins.dependency.utils.ResolverUtil;
 import org.apache.maven.project.MavenProject;
@@ -86,7 +87,7 @@ class ResolveAfterFilteringTest {
         provided = unresolvedArtifact("provided-module", "provided");
         test = unresolvedArtifact("test-module", "test");
         project.setArtifacts(new LinkedHashSet<>(Arrays.asList(runtime, provided, test)));
-        project.setDependencyArtifacts(new LinkedHashSet<>(Arrays.asList(runtime, provided, test)));
+        DirectDependencies.declare(project, new LinkedHashSet<>(Arrays.asList(runtime, provided, test)));
     }
 
     private static Artifact unresolvedArtifact(String artifactId, String scope) {

@@ -32,6 +32,7 @@ import org.apache.maven.artifact.DefaultArtifact;
 import org.apache.maven.artifact.handler.DefaultArtifactHandler;
 import org.apache.maven.artifact.handler.manager.ArtifactHandlerManager;
 import org.apache.maven.plugin.logging.SystemStreamLog;
+import org.apache.maven.plugins.dependency.testUtils.DirectDependencies;
 import org.apache.maven.plugins.dependency.utils.ResolverUtil;
 import org.apache.maven.project.MavenProject;
 import org.eclipse.aether.resolution.ArtifactRequest;
@@ -71,7 +72,7 @@ class ResolveDependencySourcesMojoTest {
         MavenProject project = new MavenProject();
         project.getBuild().setDirectory(new File(tempDir, "target").getAbsolutePath());
         project.setArtifacts(new LinkedHashSet<>(Arrays.asList(library, module)));
-        project.setDependencyArtifacts(new LinkedHashSet<>(Arrays.asList(library, module)));
+        DirectDependencies.declare(project, new LinkedHashSet<>(Arrays.asList(library, module)));
 
         ResolverUtil resolverUtil = mock(ResolverUtil.class);
         // the main jar of the unbuilt module is absent, the library jar is there
