@@ -37,7 +37,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.handler.manager.ArtifactHandlerManager;
 import org.apache.maven.execution.MavenSession;
@@ -308,7 +308,7 @@ public class BuildClasspathMojo extends AbstractDependencyFilterMojo implements 
             if (localRepoProperty != null && !localRepoProperty.isEmpty()) {
                 File localBasedir =
                         session.getRepositorySession().getLocalRepository().getBasedir();
-                file = StringUtils.replace(file, localBasedir.getAbsolutePath(), localRepoProperty);
+                file = Strings.CS.replace(file, localBasedir.getAbsolutePath(), localRepoProperty);
             }
             sb.append(file);
         } else {
