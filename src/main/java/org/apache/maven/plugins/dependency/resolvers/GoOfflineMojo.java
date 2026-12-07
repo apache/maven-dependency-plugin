@@ -49,6 +49,7 @@ import org.apache.maven.plugins.dependency.fromDependencies.AbstractDependencyFi
 import org.apache.maven.plugins.dependency.utils.AnnotationProcessorPaths;
 import org.apache.maven.plugins.dependency.utils.DependencyUtil;
 import org.apache.maven.plugins.dependency.utils.ResolverUtil;
+import org.apache.maven.plugins.dependency.utils.filters.DeclaredScopeFilter;
 import org.apache.maven.plugins.dependency.utils.filters.GroupIdFilter;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.ProjectBuilder;
@@ -341,6 +342,10 @@ public class GoOfflineMojo extends AbstractDependencyFilterMojo {
         filter.addFilter(new ScopeFilter(
                 DependencyUtil.cleanToBeTokenizedString(this.includeScope),
                 DependencyUtil.cleanToBeTokenizedString(this.excludeScope)));
+
+        filter.addFilter(new DeclaredScopeFilter(
+                DependencyUtil.cleanToBeTokenizedString(this.includeDeclaredScopes),
+                DependencyUtil.cleanToBeTokenizedString(this.excludeDeclaredScopes)));
 
         filter.addFilter(new TypeFilter(
                 DependencyUtil.cleanToBeTokenizedString(this.includeTypes),

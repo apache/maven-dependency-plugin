@@ -136,6 +136,38 @@ class ResolveAfterFilteringTest {
     }
 
     @Test
+    void excludedDeclaredScopesAreNotResolved() throws Exception {
+        resolvesEverythingRequested();
+        CopyDependenciesMojo mojo = copyMojo("");
+        mojo.excludeDeclaredScopes = " test , provided ";
+
+        mojo.getDependencySets(true);
+
+        assertEquals(Arrays.asList("runtime-lib"), requestedArtifactIds());
+    }
+
+    @Test
+    void declaredScopeExclusionsApplyAfterInclusions() throws Exception {
+        resolvesEverythingRequested();
+        CopyDependenciesMojo mojo = copyMojo("");
+        mojo.includeDeclaredScopes = " provided , test ";
+        mojo.excludeDeclaredScopes = "provided";
+
+        mojo.getDependencySets(true);
+
+        assertEquals(Arrays.asList("test-module"), requestedArtifactIds());
+    }
+
+    @Test
+    void declaredScopeFiltersIntersectTheClasspathThreshold() throws Exception {
+        CopyDependenciesMojo mojo = copyMojo("runtime");
+        mojo.excludeDeclaredScopes = "runtime";
+
+        assertTrue(mojo.getDependencySets(true).getResolvedDependencies().isEmpty());
+        verify(resolverUtil, never()).resolveArtifacts(any(), any());
+    }
+
+    @Test
     void onlyArtifactsSelectedByIncludeScopeAreResolved() throws Exception {
         resolvesEverythingRequested();
 
