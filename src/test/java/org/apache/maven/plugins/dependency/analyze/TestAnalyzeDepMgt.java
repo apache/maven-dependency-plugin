@@ -31,6 +31,7 @@ import org.apache.maven.model.DependencyManagement;
 import org.apache.maven.model.Exclusion;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugins.dependency.testUtils.DependencyArtifactStubFactory;
+import org.apache.maven.plugins.dependency.testUtils.DirectDependencies;
 import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -86,7 +87,7 @@ class TestAnalyzeDepMgt {
         depMgt.setDependencies(list);
 
         project.setArtifacts(allArtifacts);
-        project.setDependencyArtifacts(directArtifacts);
+        DirectDependencies.declare(project, directArtifacts);
     }
 
     @Test
