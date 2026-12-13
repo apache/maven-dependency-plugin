@@ -20,6 +20,7 @@ package org.apache.maven.plugins.dependency.fromConfiguration;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -27,6 +28,7 @@ import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.apache.maven.api.plugin.testing.MojoParameter;
 import org.apache.maven.api.plugin.testing.MojoTest;
 import org.apache.maven.model.Dependency;
+import org.apache.maven.model.Plugin;
 import org.apache.maven.plugin.MojoExecution;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.descriptor.MojoDescriptor;
@@ -67,7 +69,7 @@ class TestRequireExplicitDependencies {
     }
 
     private static MojoExecution lifecycleExecution() {
-        return new MojoExecution(new org.apache.maven.model.Plugin(), "copy", "test");
+        return new MojoExecution(new Plugin(), "copy", "test");
     }
 
     @Test
@@ -129,8 +131,8 @@ class TestRequireExplicitDependencies {
         setSource(mojo, lifecycleExecution());
         // g:a:jar:tests without a version falls back to the loose match g:a:2.0, which is not the test-jar
         mojo.getProject()
-                .setDependencies(java.util.Arrays.asList(
-                        dependency("a", "2.0", "jar", null), dependency("a", "1.0", "test-jar", null)));
+                .setDependencies(
+                        Arrays.asList(dependency("a", "2.0", "jar", null), dependency("a", "1.0", "test-jar", null)));
         mojo.setArtifactItems(Collections.singletonList(item("a", null, "jar", "tests")));
 
         MojoFailureException e = assertThrows(MojoFailureException.class, mojo::execute);
@@ -158,8 +160,8 @@ class TestRequireExplicitDependencies {
     void namesTheVariantsThatAreDeclaredInstead(CopyMojo mojo) throws Exception {
         setSource(mojo, lifecycleExecution());
         mojo.getProject()
-                .setDependencies(java.util.Arrays.asList(
-                        dependency("a", "1.0", "jar", null), dependency("a", "1.0", "zip", "resources")));
+                .setDependencies(
+                        Arrays.asList(dependency("a", "1.0", "jar", null), dependency("a", "1.0", "zip", "resources")));
         mojo.setArtifactItems(Collections.singletonList(item("a", "1.0", "war", null)));
 
         MojoFailureException e = assertThrows(MojoFailureException.class, mojo::execute);

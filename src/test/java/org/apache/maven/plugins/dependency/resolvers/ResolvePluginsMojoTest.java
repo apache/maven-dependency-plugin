@@ -30,6 +30,7 @@ import org.apache.maven.model.Build;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.Plugin;
 import org.apache.maven.plugins.dependency.utils.ResolverUtil;
+import org.apache.maven.project.DefaultProjectBuildingRequest;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.ProjectBuilder;
 import org.apache.maven.project.ProjectBuildingRequest;
@@ -95,9 +96,7 @@ class ResolvePluginsMojoTest {
         when(resolverUtil.resolvePlugin(plugin)).thenReturn(pluginArtifact);
         when(resolverUtil.resolveDependencies(eq(plugin), any()))
                 .thenReturn(Collections.singletonList(dependencyArtifact));
-        lenient()
-                .when(session.getProjectBuildingRequest())
-                .thenReturn(new org.apache.maven.project.DefaultProjectBuildingRequest());
+        lenient().when(session.getProjectBuildingRequest()).thenReturn(new DefaultProjectBuildingRequest());
 
         lenient()
                 .when(projectBuilder.build(

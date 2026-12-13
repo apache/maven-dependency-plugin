@@ -662,7 +662,7 @@ public class AddDependencyMojo extends AbstractDependencyMojo {
             }
 
             // Analyze property patterns from child POM versions
-            List<String> allVersions = new java.util.ArrayList<>(depVersions);
+            List<String> allVersions = new ArrayList<>(depVersions);
             allVersions.addAll(getDependencyVersions(editor, true));
 
             // If child has mostly version-less deps, also scan the parent POM for property patterns

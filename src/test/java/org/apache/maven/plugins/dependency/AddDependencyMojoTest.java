@@ -24,6 +24,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -591,7 +592,7 @@ class AddDependencyMojoTest {
 
     /** The {@code groupId:artifactId:version} of each dependency in the section, the version empty when absent. */
     private static List<String> dependencies(Element section) {
-        List<String> result = new java.util.ArrayList<>();
+        List<String> result = new ArrayList<>();
         if (section == null) {
             return result;
         }

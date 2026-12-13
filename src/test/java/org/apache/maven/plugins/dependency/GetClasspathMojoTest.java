@@ -19,11 +19,14 @@
 package org.apache.maven.plugins.dependency;
 
 import java.io.File;
+import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
@@ -32,6 +35,7 @@ import org.apache.maven.plugins.dependency.utils.ResolverUtil;
 import org.eclipse.aether.artifact.Artifact;
 import org.eclipse.aether.artifact.DefaultArtifact;
 import org.eclipse.aether.repository.RemoteRepository;
+import org.eclipse.aether.resolution.DependencyResolutionException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -78,7 +82,7 @@ class GetClasspathMojoTest {
     }
 
     private void set(String field, Object value) throws Exception {
-        java.lang.reflect.Field f = GetClasspathMojo.class.getDeclaredField(field);
+        Field f = GetClasspathMojo.class.getDeclaredField(field);
         f.setAccessible(true);
         f.set(mojo, value);
     }
@@ -148,8 +152,8 @@ class GetClasspathMojoTest {
 
         mojo.execute();
 
-        try (java.util.stream.Stream<Path> files = Files.list(temp)) {
-            assertEquals(Collections.<Path>emptyList(), files.collect(java.util.stream.Collectors.<Path>toList()));
+        try (Stream<Path> files = Files.list(temp)) {
+            assertEquals(Collections.<Path>emptyList(), files.collect(Collectors.<Path>toList()));
         }
     }
 
@@ -171,7 +175,7 @@ class GetClasspathMojoTest {
     @Test
     void resolutionProblemIsAnExecutionError() throws Exception {
         when(resolverUtil.resolveArtifactAndDependencies(any(), any(), anyBoolean()))
-                .thenThrow(new org.eclipse.aether.resolution.DependencyResolutionException(null, "nope", null));
+                .thenThrow(new DependencyResolutionException(null, "nope", null));
 
         assertThrows(MojoExecutionException.class, mojo::execute);
     }

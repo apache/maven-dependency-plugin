@@ -45,6 +45,7 @@ import org.eclipse.aether.collection.CollectResult;
 import org.eclipse.aether.graph.DefaultDependencyNode;
 import org.eclipse.aether.graph.Dependency;
 import org.eclipse.aether.graph.DependencyFilter;
+import org.eclipse.aether.installation.InstallRequest;
 import org.eclipse.aether.repository.LocalRepository;
 import org.eclipse.aether.repository.LocalRepositoryManager;
 import org.eclipse.aether.repository.RemoteRepository;
@@ -68,6 +69,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -299,8 +301,7 @@ class ResolverUtilTest {
 
         resolverUtil.installArtifact(artifact, repositorySystemSession);
 
-        ArgumentCaptor<org.eclipse.aether.installation.InstallRequest> request =
-                ArgumentCaptor.forClass(org.eclipse.aether.installation.InstallRequest.class);
+        ArgumentCaptor<InstallRequest> request = ArgumentCaptor.forClass(InstallRequest.class);
         verify(repositorySystem).install(eq(repositorySystemSession), request.capture());
         assertThat(request.getValue().getArtifacts())
                 .hasSize(2)
@@ -315,7 +316,7 @@ class ResolverUtilTest {
     @CsvSource({"simple, simple", "enhanced, default"})
     void localRepositorySessionPreservesRepositoryType(String currentType, String expectedType) {
         LocalRepository currentRepository = new LocalRepository(tempDir, currentType);
-        LocalRepositoryManager newLocalRepositoryManager = org.mockito.Mockito.mock(LocalRepositoryManager.class);
+        LocalRepositoryManager newLocalRepositoryManager = Mockito.mock(LocalRepositoryManager.class);
         when(sessionProvider.get()).thenReturn(mavenSession);
         when(mavenSession.getRepositorySession()).thenReturn(repositorySystemSession);
         when(repositorySystemSession.getLocalRepositoryManager()).thenReturn(localRepositoryManager);
