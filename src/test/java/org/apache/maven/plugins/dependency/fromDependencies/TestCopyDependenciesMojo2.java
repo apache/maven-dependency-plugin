@@ -325,12 +325,9 @@ class TestCopyDependenciesMojo2 {
                 "jar",
                 null,
                 false);
+        Files.write(Paths.get(artifact.getFile().getPath() + ".sha1"), "sha1-value".getBytes(StandardCharsets.UTF_8));
         Files.write(
-                new File(artifact.getFile().getPath() + ".sha1").toPath(),
-                "sha1-value".getBytes(StandardCharsets.UTF_8));
-        Files.write(
-                new File(artifact.getFile().getPath() + ".sha512").toPath(),
-                "sha512-value".getBytes(StandardCharsets.UTF_8));
+                Paths.get(artifact.getFile().getPath() + ".sha512"), "sha512-value".getBytes(StandardCharsets.UTF_8));
         mojo.getProject().setArtifacts(Collections.singleton(artifact));
 
         mojo.useRepositoryLayout = true;
@@ -402,9 +399,7 @@ class TestCopyDependenciesMojo2 {
                 "jar",
                 null,
                 false);
-        Files.write(
-                new File(artifact.getFile().getPath() + ".sha1").toPath(),
-                "sha1-value".getBytes(StandardCharsets.UTF_8));
+        Files.write(Paths.get(artifact.getFile().getPath() + ".sha1"), "sha1-value".getBytes(StandardCharsets.UTF_8));
         mojo.getProject().setArtifacts(Collections.singleton(artifact));
 
         mojo.useRepositoryLayout = false;

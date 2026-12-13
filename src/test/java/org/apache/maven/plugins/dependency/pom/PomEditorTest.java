@@ -74,17 +74,17 @@ class PomEditorTest {
 
     private static void savePomEditor(PomEditor editor, File pomFile) throws IOException {
         Path target = pomFile.toPath();
-        File tempFile = File.createTempFile("pom", ".xml.tmp", pomFile.getParentFile());
+        Path tempFile = Files.createTempFile(pomFile.getParentFile().toPath(), "pom", ".xml.tmp");
         boolean success = false;
         try {
-            try (OutputStream os = Files.newOutputStream(tempFile.toPath())) {
+            try (OutputStream os = Files.newOutputStream(tempFile)) {
                 editor.document().toXml(os);
             }
-            Files.move(tempFile.toPath(), target, StandardCopyOption.REPLACE_EXISTING);
+            Files.move(tempFile, target, StandardCopyOption.REPLACE_EXISTING);
             success = true;
         } finally {
             if (!success) {
-                Files.deleteIfExists(tempFile.toPath());
+                Files.deleteIfExists(tempFile);
             }
         }
     }
