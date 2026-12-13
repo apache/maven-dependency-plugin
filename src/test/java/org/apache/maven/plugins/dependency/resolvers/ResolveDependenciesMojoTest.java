@@ -19,8 +19,8 @@
 package org.apache.maven.plugins.dependency.resolvers;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -134,7 +134,7 @@ class ResolveDependenciesMojoTest {
         Manifest manifest = new Manifest();
         manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
         manifest.getMainAttributes().putValue("Automatic-Module-Name", "demo.auto");
-        new JarOutputStream(new FileOutputStream(jar), manifest).close();
+        new JarOutputStream(Files.newOutputStream(jar.toPath()), manifest).close();
         Artifact artifact =
                 new DefaultArtifact("g", "a", "1.0", "compile", "jar", null, new DefaultArtifactHandler("jar"));
         artifact.setFile(jar);

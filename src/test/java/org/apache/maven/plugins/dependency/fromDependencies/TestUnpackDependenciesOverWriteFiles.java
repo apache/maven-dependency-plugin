@@ -21,7 +21,6 @@ package org.apache.maven.plugins.dependency.fromDependencies;
 import javax.inject.Inject;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Set;
@@ -62,7 +61,7 @@ class TestUnpackDependenciesOverWriteFiles {
     @BeforeEach
     void setUp() throws Exception {
         File zip = new File(tempDir, "entries.zip");
-        try (ZipOutputStream out = new ZipOutputStream(new FileOutputStream(zip))) {
+        try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(zip.toPath()))) {
             for (String name : new String[] {"existing.txt", "old.txt", "added.txt"}) {
                 ZipEntry entry = new ZipEntry(name);
                 entry.setTime(ENTRY_TIME);

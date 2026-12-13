@@ -21,7 +21,8 @@ package org.apache.maven.plugins.dependency.fromDependencies;
 import javax.inject.Inject;
 
 import java.io.File;
-import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -54,10 +55,10 @@ class TestUnpackDependenciesDefaultExcludes {
     @BeforeEach
     void setUp() throws Exception {
         File zip = new File(tempDir, "with-svn.zip");
-        try (ZipOutputStream out = new ZipOutputStream(new FileOutputStream(zip))) {
+        try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(zip.toPath()))) {
             for (String name : new String[] {"kept.txt", "dropped.log", ".svn/entries"}) {
                 out.putNextEntry(new ZipEntry(name));
-                out.write(name.getBytes("UTF-8"));
+                out.write(name.getBytes(StandardCharsets.UTF_8));
                 out.closeEntry();
             }
         }
