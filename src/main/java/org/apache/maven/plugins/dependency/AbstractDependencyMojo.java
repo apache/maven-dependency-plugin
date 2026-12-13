@@ -23,6 +23,7 @@ import java.util.List;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.model.DependencyManagement;
+import org.apache.maven.model.Model;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
@@ -163,7 +164,7 @@ public abstract class AbstractDependencyMojo extends AbstractMojo {
      */
     protected static boolean existsInResolvedModel(MavenProject project, DependencyEntry coords, boolean managed) {
         List<Dependency> deps;
-        org.apache.maven.model.Model originalModel = project.getOriginalModel();
+        Model originalModel = project.getOriginalModel();
         if (managed) {
             DependencyManagement depMgmt = originalModel != null ? originalModel.getDependencyManagement() : null;
             deps = depMgmt != null ? depMgmt.getDependencies() : null;

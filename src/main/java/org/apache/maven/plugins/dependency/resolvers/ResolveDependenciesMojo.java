@@ -24,6 +24,7 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -375,10 +376,10 @@ public class ResolveDependenciesMojo extends AbstractResolveMojo {
             // Use Java9 code to get moduleName, don't try to do it better with own implementation
             Class<?> moduleFinderClass = Class.forName("java.lang.module.ModuleFinder");
 
-            java.nio.file.Path path = artifactFile.toPath();
+            Path path = artifactFile.toPath();
 
-            Method ofMethod = moduleFinderClass.getMethod("of", java.nio.file.Path[].class);
-            Object moduleFinderInstance = ofMethod.invoke(null, new Object[] {new java.nio.file.Path[] {path}});
+            Method ofMethod = moduleFinderClass.getMethod("of", Path[].class);
+            Object moduleFinderInstance = ofMethod.invoke(null, new Object[] {new Path[] {path}});
 
             Method findAllMethod = moduleFinderClass.getMethod("findAll");
             Set<Object> moduleReferences = (Set<Object>) findAllMethod.invoke(moduleFinderInstance);
