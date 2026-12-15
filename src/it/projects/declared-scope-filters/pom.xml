@@ -65,13 +65,13 @@
     </dependency>
     <dependency>
       <groupId>org.apache.maven.its.dependency</groupId>
-      <artifactId>get-classpath-lib-runtime</artifactId>
+      <artifactId>get-classpath-lib</artifactId>
       <version>1.0</version>
       <scope>test</scope>
       <exclusions>
         <exclusion>
-          <groupId>*</groupId>
-          <artifactId>*</artifactId>
+          <groupId>org.apache.maven.its.dependency</groupId>
+          <artifactId>get-classpath-lib-dep</artifactId>
         </exclusion>
       </exclusions>
     </dependency>

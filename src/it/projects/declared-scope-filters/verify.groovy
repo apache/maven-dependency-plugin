@@ -21,10 +21,10 @@ import static org.assertj.core.api.Assertions.assertThat
 
 def expected = [
     "no-test": ["ResourceArtifact-1.0.jar", "mdep510-dep-1.0.jar", "version-range-2.0.jar", "system-lib-1.0.jar"],
-    "test-only": ["get-classpath-lib-runtime-1.0.jar"],
+    "test-only": ["get-classpath-lib-1.0.jar", "get-classpath-lib-runtime-1.0.jar"],
     "both": ["mdep510-dep-1.0.jar"],
     "threshold": ["ResourceArtifact-1.0.jar"],
-    "default": ["ResourceArtifact-1.0.jar", "mdep510-dep-1.0.jar", "version-range-2.0.jar", "system-lib-1.0.jar", "get-classpath-lib-runtime-1.0.jar"]
+    "default": ["ResourceArtifact-1.0.jar", "mdep510-dep-1.0.jar", "version-range-2.0.jar", "system-lib-1.0.jar", "get-classpath-lib-1.0.jar", "get-classpath-lib-runtime-1.0.jar"]
 ]
 expected.each { name, jars ->
     assertThat(new File(basedir, "target/" + name).list().toList()).containsExactlyInAnyOrderElementsOf(jars)
