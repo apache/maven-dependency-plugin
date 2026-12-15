@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-@MojoTest
+@MojoTest(realRepositorySession = true)
 class TestCollectMojo {
 
     private DependencyArtifactStubFactory stubFactory;

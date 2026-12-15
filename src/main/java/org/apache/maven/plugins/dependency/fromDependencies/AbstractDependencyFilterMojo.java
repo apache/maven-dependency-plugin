@@ -389,8 +389,12 @@ public abstract class AbstractDependencyFilterMojo extends AbstractDependencyMoj
         // add filters in well known order, least specific to most specific
         FilterArtifacts filter = new FilterArtifacts();
 
-        filter.addFilter(new ProjectTransitivityFilter(
-                DependencyUtil.getDirectDependencyArtifacts(getProject()), this.excludeTransitive));
+        if (excludeTransitive) {
+            filter.addFilter(new ProjectTransitivityFilter(
+                    DependencyUtil.getDirectDependencyArtifacts(
+                            getProject(), session.getRepositorySession().getArtifactTypeRegistry()),
+                    true));
+        }
 
         if ("test".equals(this.excludeScope)) {
             throw new MojoExecutionException("Excluding every artifact inside 'test' resolution scope means "
