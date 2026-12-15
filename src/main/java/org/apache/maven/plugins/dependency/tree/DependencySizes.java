@@ -19,6 +19,8 @@
 package org.apache.maven.plugins.dependency.tree;
 
 import java.io.File;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -43,7 +45,7 @@ import org.eclipse.aether.artifact.ArtifactProperties;
  * the sum over all its dependencies.
  */
 final class DependencySizes {
-    private static final String[] UNITS = {"B", "kB", "MB", "GB", "TB"};
+    private static final String[] UNITS = {"B", "kB", "MB", "GB"};
 
     private DependencySizes() {}
 
@@ -240,37 +242,24 @@ final class DependencySizes {
     }
 
     /**
-     * Formats a size like Maven formats the sizes of the files it transfers: with the units B, kB, MB, GB and TB, where
-     * 1 kB is 1000 bytes, with one decimal below 10 and none from 10 on, such as <code>512 B</code>,
-     * <code>1.5 MB</code> or <code>200 kB</code>. The unit is chosen after rounding, so that a size just below a unit
-     * is shown as <code>1.0 MB</code> rather than <code>1000 kB</code>.
+     * Formats a size using Maven's decimal transfer units. The unrounded size determines the unit and precision.
      *
      * @param bytes the size, not negative
      * @return the formatted size
      */
     static String format(long bytes) {
         int unit = 0;
-        double value = bytes;
-        while (unit < UNITS.length - 1 && round(value) >= 1000) {
-            value /= 1000;
+        long scale = 1;
+        while (unit < UNITS.length - 1 && bytes >= scale * 1000) {
+            scale *= 1000;
             unit++;
         }
-        String number;
         if (unit == 0) {
-            number = String.valueOf(bytes);
-        } else if (round(value) < 10) {
-            number = String.format(Locale.ROOT, "%.1f", value);
-        } else {
-            number = String.format(Locale.ROOT, "%.0f", value);
+            return bytes + " B";
         }
-        return number + " " + UNITS[unit];
-    }
-
-    /**
-     * Rounds a value as {@link #format(long)} shows it: to one decimal below 10, to an integer from 10 on.
-     */
-    private static double round(double value) {
-        double oneDecimal = Math.round(value * 10) / 10.0;
-        return oneDecimal < 10 ? oneDecimal : Math.round(value);
+        double value = (double) bytes / scale;
+        DecimalFormat format =
+                new DecimalFormat(value < 10 ? "0.0" : "0", DecimalFormatSymbols.getInstance(Locale.ROOT));
+        return format.format(value) + " " + UNITS[unit];
     }
 }

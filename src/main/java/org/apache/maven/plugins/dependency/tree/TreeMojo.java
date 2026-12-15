@@ -197,7 +197,7 @@ public class TreeMojo extends AbstractMojo {
      * dependencies. The totals are computed on the verbose tree even without <code>verbose</code>, and on the tree
      * before <code>includes</code> and <code>excludes</code> filter it. An artifact that cannot be resolved is shown as
      * <code>(size unknown)</code> and counts as zero. A size is shown as Maven shows the files it downloads, with the
-     * units B, kB, MB, GB and TB, where 1 kB is 1000 bytes.
+     * units B, kB, MB and GB, where 1 kB is 1000 bytes.
      * <p>
      * The sizes are shown for the output types <code>text</code>, as in
      * <code>+- org.foo:foo-all:jar:2.0:compile (200 kB, total 1.5 MB)</code>, and <code>json</code>, as the numbers
