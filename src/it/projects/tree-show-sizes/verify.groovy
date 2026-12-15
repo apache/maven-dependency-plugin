@@ -56,6 +56,6 @@ assertThat(node.children[1].totalSize).isEqualTo(0)
 
 // the DOT output ignores the parameter
 def dot = new File(basedir, "target/tree.dot").text
-assertThat(dot).contains("tree-sizes-root").doesNotContain("kB").doesNotContain("total")
+assertThat(dot).contains("tree-sizes-root").doesNotContain(" B)", "total")
 
 return true

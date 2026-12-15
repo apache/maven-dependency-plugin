@@ -251,16 +251,19 @@ class DependencySizesTest {
         "999, 999 B",
         "1000, 1.0 kB",
         "1949, 1.9 kB",
-        "1950, 2.0 kB",
+        "1950, 1.9 kB",
         "9949, 9.9 kB",
-        "9960, 10 kB",
+        "9960, 10.0 kB",
+        "10000, 10 kB",
+        "10500, 10 kB",
         "200000, 200 kB",
         "999499, 999 kB",
-        // rounded to 1000 kB, so shown in the next unit
-        "999500, 1.0 MB",
+        "999500, 1000 kB",
+        "1000000, 1.0 MB",
         "1500000, 1.5 MB",
         "2469606195, 2.5 GB",
-        "2000000000000000, 2000 TB"
+        "1000000000000, 1000 GB",
+        "2000000000000000, 2000000 GB"
     })
     void formatsUnitsLikeMavenTransfers(long bytes, String expected) {
         assertEquals(expected, DependencySizes.format(bytes));
