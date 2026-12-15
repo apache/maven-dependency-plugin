@@ -29,6 +29,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.maven.artifact.Artifact;
+import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.model.DependencyManagement;
 import org.apache.maven.model.Exclusion;
@@ -55,6 +56,8 @@ public class AnalyzeDepMgt extends AbstractMojo {
     // fields -----------------------------------------------------------------
 
     private final MavenProject project;
+
+    private final MavenSession session;
 
     /**
      * Fail the build if a problem is detected.
@@ -96,7 +99,8 @@ public class AnalyzeDepMgt extends AbstractMojo {
     private String[] ignoredDependencies = new String[0];
 
     @Inject
-    public AnalyzeDepMgt(MavenProject project) {
+    public AnalyzeDepMgt(MavenProject project, MavenSession session) {
+        this.session = session;
         this.project = project;
     }
 
@@ -161,7 +165,8 @@ public class AnalyzeDepMgt extends AbstractMojo {
             // depMgt. That's ok.
             if (this.ignoreDirect) {
                 getLog().info("\tIgnoring Direct Dependencies.");
-                Set<Artifact> directDependencies = DependencyUtil.getDirectDependencyArtifacts(project);
+                Set<Artifact> directDependencies = DependencyUtil.getDirectDependencyArtifacts(
+                        project, session.getRepositorySession().getArtifactTypeRegistry());
                 allDependencyArtifacts.removeAll(directDependencies);
             }
 
