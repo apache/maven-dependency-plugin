@@ -39,6 +39,8 @@ import org.apache.maven.artifact.ArtifactUtils;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.project.MavenProject;
+import org.eclipse.aether.artifact.ArtifactType;
+import org.eclipse.aether.artifact.ArtifactTypeRegistry;
 
 /**
  * Utility class with static helper methods.
@@ -52,9 +54,10 @@ public final class DependencyUtil {
      * Replaces the deprecated {@code MavenProject.getDependencyArtifacts()}.
      *
      * @param project the project
+     * @param types artifact types from the repository session
      * @return the resolved artifacts that belong to dependencies declared by the project
      */
-    public static Set<Artifact> getDirectDependencyArtifacts(MavenProject project) {
+    public static Set<Artifact> getDirectDependencyArtifacts(MavenProject project, ArtifactTypeRegistry types) {
         Set<Artifact> resolved = project.getArtifacts();
         if (resolved == null || resolved.isEmpty()) {
             return Collections.emptySet();
@@ -71,11 +74,16 @@ public final class DependencyUtil {
         }
         Set<Artifact> direct = new LinkedHashSet<>();
         for (Dependency dependency : project.getDependencies()) {
+            // A type such as test-jar supplies a classifier even when the POM omits it.
+            String classifier = dependency.getClassifier();
+            if (classifier == null) {
+                ArtifactType type = types.get(dependency.getType());
+                if (type != null) {
+                    classifier = type.getClassifier();
+                }
+            }
             Artifact artifact = byKey.get(directDependencyKey(
-                    dependency.getGroupId(),
-                    dependency.getArtifactId(),
-                    dependency.getType(),
-                    dependency.getClassifier()));
+                    dependency.getGroupId(), dependency.getArtifactId(), dependency.getType(), classifier));
             if (artifact != null) {
                 direct.add(artifact);
             }
