@@ -73,7 +73,10 @@ project:
       to: announce@maven.apache.org
       cc:
         - dev@maven.apache.org
-        - user@maven.apache.org
+        - users@maven.apache.org
+    vote_result_recipients:
+      cc:
+        - private@maven.apache.org
   features:
     atr_sync: true
     atr_sync_mode: full
