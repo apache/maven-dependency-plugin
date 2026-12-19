@@ -38,6 +38,7 @@ import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.testing.stubs.ArtifactStub;
 import org.apache.maven.plugins.dependency.testUtils.DependencyArtifactStubFactory;
+import org.apache.maven.plugins.dependency.testUtils.DirectDependencies;
 import org.apache.maven.plugins.dependency.utils.CopyUtil;
 import org.apache.maven.plugins.dependency.utils.DependencyUtil;
 import org.apache.maven.plugins.dependency.utils.markers.DefaultFileMarkerHandler;
@@ -233,6 +234,7 @@ class TestCopyDependenciesMojo {
     @InjectMojo(goal = "copy-dependencies")
     @MojoParameter(name = "excludeTransitive", value = "true")
     void testNoTransitive(CopyDependenciesMojo mojo) throws Exception {
+        DirectDependencies.declare(mojo.getProject(), mojo.getProject().getArtifacts());
         mojo.execute();
 
         Set<Artifact> artifacts = mojo.getProject().getArtifacts();
@@ -769,7 +771,7 @@ class TestCopyDependenciesMojo {
         artifacts.add(snap);
 
         mojo.getProject().setArtifacts(artifacts);
-        mojo.getProject().setDependencyArtifacts(artifacts);
+        DirectDependencies.declare(mojo.getProject(), artifacts);
 
         mojo.overWriteReleases = false;
         mojo.overWriteSnapshots = true;

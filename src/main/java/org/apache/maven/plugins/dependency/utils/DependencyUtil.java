@@ -27,11 +27,20 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.StandardOpenOption;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.ArtifactUtils;
+import org.apache.maven.model.Dependency;
 import org.apache.maven.plugin.logging.Log;
+import org.apache.maven.project.MavenProject;
+import org.eclipse.aether.artifact.ArtifactType;
+import org.eclipse.aether.artifact.ArtifactTypeRegistry;
 
 /**
  * Utility class with static helper methods.
@@ -39,6 +48,54 @@ import org.apache.maven.plugin.logging.Log;
  * @author <a href="mailto:brianf@apache.org">Brian Fox</a>
  */
 public final class DependencyUtil {
+
+    /**
+     * Returns the resolved artifacts of the direct dependencies of the given project, in declaration order.
+     * Replaces the deprecated {@code MavenProject.getDependencyArtifacts()}.
+     *
+     * @param project the project
+     * @param types artifact types from the repository session
+     * @return the resolved artifacts that belong to dependencies declared by the project
+     */
+    public static Set<Artifact> getDirectDependencyArtifacts(MavenProject project, ArtifactTypeRegistry types) {
+        Set<Artifact> resolved = project.getArtifacts();
+        if (resolved == null || resolved.isEmpty()) {
+            return Collections.emptySet();
+        }
+        Map<String, Artifact> byKey = new HashMap<>();
+        for (Artifact artifact : resolved) {
+            byKey.put(
+                    directDependencyKey(
+                            artifact.getGroupId(),
+                            artifact.getArtifactId(),
+                            artifact.getType(),
+                            artifact.getClassifier()),
+                    artifact);
+        }
+        Set<Artifact> direct = new LinkedHashSet<>();
+        for (Dependency dependency : project.getDependencies()) {
+            // A type such as test-jar supplies a classifier even when the POM omits it.
+            String classifier = dependency.getClassifier();
+            if (classifier == null) {
+                ArtifactType type = types.get(dependency.getType());
+                if (type != null) {
+                    classifier = type.getClassifier();
+                }
+            }
+            Artifact artifact = byKey.get(directDependencyKey(
+                    dependency.getGroupId(), dependency.getArtifactId(), dependency.getType(), classifier));
+            if (artifact != null) {
+                direct.add(artifact);
+            }
+        }
+        return direct;
+    }
+
+    // An empty classifier counts as none on both sides: Dependency.getManagementKey() would keep a trailing ':'.
+    private static String directDependencyKey(String groupId, String artifactId, String type, String classifier) {
+        String key = groupId + ":" + artifactId + ":" + type;
+        return classifier == null || classifier.isEmpty() ? key : key + ":" + classifier;
+    }
 
     /**
      * Builds the file name. If removeVersion is set, then the file name must be reconstructed from the artifactId,

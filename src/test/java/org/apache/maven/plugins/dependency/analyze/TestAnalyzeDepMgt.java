@@ -26,12 +26,15 @@ import java.util.Map;
 import java.util.Set;
 
 import org.apache.maven.artifact.Artifact;
+import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.model.DependencyManagement;
 import org.apache.maven.model.Exclusion;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugins.dependency.testUtils.DependencyArtifactStubFactory;
+import org.apache.maven.plugins.dependency.testUtils.DirectDependencies;
 import org.apache.maven.project.MavenProject;
+import org.eclipse.aether.DefaultRepositorySystemSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -41,6 +44,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class TestAnalyzeDepMgt {
 
@@ -58,7 +63,9 @@ class TestAnalyzeDepMgt {
     void setUp() throws Exception {
 
         MavenProject project = new MavenProject();
-        mojo = new AnalyzeDepMgt(project);
+        MavenSession session = mock(MavenSession.class);
+        when(session.getRepositorySession()).thenReturn(new DefaultRepositorySystemSession());
+        mojo = new AnalyzeDepMgt(project, session);
 
         stubFactory = new DependencyArtifactStubFactory(new File(""), false);
 
@@ -86,7 +93,7 @@ class TestAnalyzeDepMgt {
         depMgt.setDependencies(list);
 
         project.setArtifacts(allArtifacts);
-        project.setDependencyArtifacts(directArtifacts);
+        DirectDependencies.declare(project, directArtifacts);
     }
 
     @Test

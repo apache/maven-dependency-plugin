@@ -26,6 +26,7 @@ import org.apache.maven.api.plugin.testing.MojoTest;
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.plugins.dependency.resolvers.CollectDependenciesMojo;
 import org.apache.maven.plugins.dependency.testUtils.DependencyArtifactStubFactory;
+import org.apache.maven.plugins.dependency.testUtils.DirectDependencies;
 import org.apache.maven.plugins.dependency.utils.DependencySilentLog;
 import org.apache.maven.plugins.dependency.utils.DependencyStatusSets;
 import org.apache.maven.project.MavenProject;
@@ -37,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-@MojoTest
+@MojoTest(realRepositorySession = true)
 class TestCollectMojo {
 
     private DependencyArtifactStubFactory stubFactory;
@@ -65,7 +66,7 @@ class TestCollectMojo {
         artifacts.addAll(directArtifacts);
 
         project.setArtifacts(artifacts);
-        project.setDependencyArtifacts(directArtifacts);
+        DirectDependencies.declare(project, directArtifacts);
 
         mojo.execute();
         DependencyStatusSets results = mojo.getResults();
@@ -91,7 +92,7 @@ class TestCollectMojo {
         artifacts.addAll(directArtifacts);
 
         project.setArtifacts(artifacts);
-        project.setDependencyArtifacts(directArtifacts);
+        DirectDependencies.declare(project, directArtifacts);
 
         mojo.execute();
         DependencyStatusSets results = mojo.getResults();
