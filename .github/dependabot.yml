@@ -21,6 +21,9 @@ updates:
     schedule:
       interval: "daily"
     ignore:
+      # Maven 3.9's default maven-site-plugin 3.12.1 cannot load reports built on 4.1.0+.
+      - dependency-name: "org.apache.maven.reporting:maven-reporting-impl"
+        versions: [">= 4.1.0"]
       # Mockito >=5 requires Java 11+
       - dependency-name: "org.mockito:*"
         versions: [">= 5.0.0"]
