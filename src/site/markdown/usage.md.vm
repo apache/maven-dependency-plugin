@@ -382,6 +382,13 @@ mvn dependency:list -Dincludes=:::*-SNAPSHOT -Dexcludes=org.acme
 
 `org.springframework` matches that group id only; `org.springframework*` also matches groups such as `org.springframework.boot`.
 
+To list or copy every dependency except the test ones, set `includeScope` to `compile+runtime` (since 3.12.0). It selects the compile, provided, system and runtime scopes, as `-Dscope=compile+runtime` does for `dependency:tree`; `excludeScope=compile+runtime` keeps only the test dependencies. All goals with `includeScope` and `excludeScope` accept it.
+
+```
+mvn dependency:list -DincludeScope=compile+runtime
+mvn dependency:copy-dependencies -DincludeScope=compile+runtime
+```
+
 `dependency:resolve-sources`
 ----------------------------
 

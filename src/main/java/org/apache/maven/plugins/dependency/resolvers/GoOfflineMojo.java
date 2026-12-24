@@ -49,6 +49,7 @@ import org.apache.maven.plugins.dependency.fromDependencies.AbstractDependencyFi
 import org.apache.maven.plugins.dependency.utils.AnnotationProcessorPaths;
 import org.apache.maven.plugins.dependency.utils.DependencyUtil;
 import org.apache.maven.plugins.dependency.utils.ResolverUtil;
+import org.apache.maven.plugins.dependency.utils.filters.CompilePlusRuntimeScopeFilter;
 import org.apache.maven.plugins.dependency.utils.filters.GroupIdFilter;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.ProjectBuilder;
@@ -57,7 +58,6 @@ import org.apache.maven.shared.artifact.filter.collection.ArtifactIdFilter;
 import org.apache.maven.shared.artifact.filter.collection.ArtifactsFilter;
 import org.apache.maven.shared.artifact.filter.collection.ClassifierFilter;
 import org.apache.maven.shared.artifact.filter.collection.FilterArtifacts;
-import org.apache.maven.shared.artifact.filter.collection.ScopeFilter;
 import org.apache.maven.shared.artifact.filter.collection.TypeFilter;
 import org.eclipse.aether.artifact.ArtifactTypeRegistry;
 import org.eclipse.aether.collection.CollectRequest;
@@ -338,7 +338,7 @@ public class GoOfflineMojo extends AbstractDependencyFilterMojo {
             filter.addFilter(new ExcludeReactorProjectsArtifactFilter(session.getProjects(), getLog()));
         }
 
-        filter.addFilter(new ScopeFilter(
+        filter.addFilter(new CompilePlusRuntimeScopeFilter(
                 DependencyUtil.cleanToBeTokenizedString(this.includeScope),
                 DependencyUtil.cleanToBeTokenizedString(this.excludeScope)));
 

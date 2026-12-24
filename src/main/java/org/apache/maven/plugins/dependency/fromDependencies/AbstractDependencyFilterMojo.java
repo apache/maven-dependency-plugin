@@ -44,6 +44,7 @@ import org.apache.maven.plugins.dependency.resolvers.ExcludeReactorProjectsArtif
 import org.apache.maven.plugins.dependency.utils.DependencyStatusSets;
 import org.apache.maven.plugins.dependency.utils.DependencyUtil;
 import org.apache.maven.plugins.dependency.utils.ResolverUtil;
+import org.apache.maven.plugins.dependency.utils.filters.CompilePlusRuntimeScopeFilter;
 import org.apache.maven.plugins.dependency.utils.filters.ExcludeOptionalArtifactsFilter;
 import org.apache.maven.plugins.dependency.utils.filters.GroupIdFilter;
 import org.apache.maven.plugins.dependency.utils.translators.ArtifactTranslator;
@@ -59,7 +60,6 @@ import org.apache.maven.shared.artifact.filter.collection.ArtifactsFilter;
 import org.apache.maven.shared.artifact.filter.collection.ClassifierFilter;
 import org.apache.maven.shared.artifact.filter.collection.FilterArtifacts;
 import org.apache.maven.shared.artifact.filter.collection.ProjectTransitivityFilter;
-import org.apache.maven.shared.artifact.filter.collection.ScopeFilter;
 import org.apache.maven.shared.artifact.filter.collection.TypeFilter;
 import org.eclipse.aether.repository.RemoteRepository;
 import org.eclipse.aether.resolution.ArtifactDescriptorException;
@@ -132,6 +132,7 @@ public abstract class AbstractDependencyFilterMojo extends AbstractDependencyMoj
      * <ul>
      * <li><code>runtime</code> include scope gives runtime and compile dependencies,</li>
      * <li><code>compile</code> include scope gives compile, provided, and system dependencies,</li>
+     * <li><code>compile+runtime</code> include scope gives all dependencies except the test ones (since 3.12.0),</li>
      * <li><code>test</code> include scope gives all dependencies (equivalent to default),</li>
      * <li><code>provided</code> include scope just gives provided dependencies,</li>
      * <li><code>system</code> include scope just gives system dependencies.</li>
@@ -152,8 +153,9 @@ public abstract class AbstractDependencyFilterMojo extends AbstractDependencyMoj
      * <ul>
      * <li><code>runtime</code> exclude scope excludes runtime and compile dependencies,</li>
      * <li><code>compile</code> exclude scope excludes compile, provided, and system dependencies,</li>
+     * <li><code>compile+runtime</code> exclude scope excludes all dependencies except the test ones (since 3.12.0),</li>
      * <li><code>test</code> exclude scope excludes all dependencies, then not really a legitimate option: it will
-     * fail, you probably meant to configure includeScope = compile</li>
+     * fail, you probably meant to configure includeScope = compile+runtime</li>
      * <li><code>provided</code> exclude scope just excludes provided dependencies,</li>
      * <li><code>system</code> exclude scope just excludes system dependencies.</li>
      * </ul>
@@ -393,10 +395,10 @@ public abstract class AbstractDependencyFilterMojo extends AbstractDependencyMoj
 
         if ("test".equals(this.excludeScope)) {
             throw new MojoExecutionException("Excluding every artifact inside 'test' resolution scope means "
-                    + "excluding everything: you probably want includeScope='compile', "
+                    + "excluding everything: you probably want includeScope='compile+runtime', "
                     + "read parameters documentation for detailed explanations");
         }
-        filter.addFilter(new ScopeFilter(
+        filter.addFilter(new CompilePlusRuntimeScopeFilter(
                 DependencyUtil.cleanToBeTokenizedString(this.includeScope),
                 DependencyUtil.cleanToBeTokenizedString(this.excludeScope)));
 
