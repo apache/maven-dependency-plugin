@@ -25,16 +25,21 @@ import javax.inject.Singleton;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.apache.maven.RepositoryUtils;
+import org.apache.maven.artifact.ArtifactUtils;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.DependencyManagement;
 import org.apache.maven.model.ModelBase;
@@ -293,7 +298,12 @@ public class ResolverUtil {
     public Artifact resolvePlugin(Plugin plugin) throws ArtifactResolutionException, ArtifactDescriptorException {
         MavenSession session = mavenSessionProvider.get();
         Artifact artifact = toArtifact(plugin);
-        return resolveArtifact(artifact, session.getCurrentProject().getRemotePluginRepositories());
+        List<RemoteRepository> repositories =
+                new ArrayList<>(session.getCurrentProject().getRemotePluginRepositories());
+        return this.<ArtifactResolutionException, ArtifactDescriptorException>resolveOnce(
+                        Arrays.asList("plugin", artifact, repositories),
+                        () -> Collections.singletonList(resolveArtifact(artifact, repositories)))
+                .get(0);
     }
 
     /**
@@ -512,8 +522,53 @@ public class ResolverUtil {
                         d, session.getRepositorySession().getArtifactTypeRegistry()))
                 .collect(Collectors.toList());
 
-        return resolveDependencies(
-                artifact, pluginDependencies, session.getCurrentProject().getRemoteProjectRepositories());
+        List<RemoteRepository> repositories =
+                new ArrayList<>(session.getCurrentProject().getRemoteProjectRepositories());
+
+        return resolveOnce(
+                Arrays.asList("dependencies", artifact, pluginDependencies, repositories),
+                () -> resolveDependencies(artifact, pluginDependencies, repositories));
+    }
+
+    /**
+     * Returns the result of an earlier equal request of this build, or runs the resolution. The results are kept in
+     * the data of the repository session, so modules share them and nothing outlives the build. Failures are not
+     * kept, and neither are results with a reactor artifact, whose file changes as the build progresses. A result is
+     * resolved again when one of its files is gone, for example after {@code purge-local-repository} in a later module.
+     */
+    @SuppressWarnings("unchecked")
+    private <X extends Exception, Y extends Exception> List<Artifact> resolveOnce(
+            List<Object> request, Resolution<X, Y> resolution) throws X, Y {
+        MavenSession session = mavenSessionProvider.get();
+        Map<List<Object>, ResolvedRequest> requests = (Map<List<Object>, ResolvedRequest>)
+                session.getRepositorySession().getData().computeIfAbsent(ResolvedRequest.class, ConcurrentHashMap::new);
+        ResolvedRequest resolved = requests.computeIfAbsent(request, key -> new ResolvedRequest());
+        // parallel builds: one thread resolves a request, the others wait for its result
+        synchronized (resolved) {
+            if (resolved.artifacts != null
+                    && resolved.artifacts.stream().map(Artifact::getFile).allMatch(File::exists)) {
+                return new ArrayList<>(resolved.artifacts);
+            }
+            List<Artifact> artifacts = resolution.resolve();
+            Set<String> reactor = session.getAllProjects().stream()
+                    .map(p -> ArtifactUtils.key(p.getGroupId(), p.getArtifactId(), p.getVersion()))
+                    .collect(Collectors.toSet());
+            if (artifacts.stream()
+                    .noneMatch(a -> reactor.contains(
+                            ArtifactUtils.key(a.getGroupId(), a.getArtifactId(), a.getBaseVersion())))) {
+                resolved.artifacts = new ArrayList<>(artifacts);
+            }
+            return artifacts;
+        }
+    }
+
+    private static final class ResolvedRequest {
+        private List<Artifact> artifacts;
+    }
+
+    @FunctionalInterface
+    private interface Resolution<X extends Exception, Y extends Exception> {
+        List<Artifact> resolve() throws X, Y;
     }
 
     private Artifact toArtifact(Plugin plugin) {
