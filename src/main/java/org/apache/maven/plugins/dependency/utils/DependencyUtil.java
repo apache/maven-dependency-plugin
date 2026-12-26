@@ -29,7 +29,7 @@ import java.nio.file.OpenOption;
 import java.nio.file.StandardOpenOption;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -50,7 +50,7 @@ import org.eclipse.aether.artifact.ArtifactTypeRegistry;
 public final class DependencyUtil {
 
     /**
-     * Returns the resolved artifacts of the direct dependencies of the given project, in declaration order.
+     * Returns the resolved artifacts of the direct dependencies of the given project.
      * Replaces the deprecated {@code MavenProject.getDependencyArtifacts()}.
      *
      * @param project the project
@@ -72,7 +72,7 @@ public final class DependencyUtil {
                             artifact.getClassifier()),
                     artifact);
         }
-        Set<Artifact> direct = new LinkedHashSet<>();
+        Set<Artifact> direct = new HashSet<>();
         for (Dependency dependency : project.getDependencies()) {
             // A type such as test-jar supplies a classifier even when the POM omits it.
             String classifier = dependency.getClassifier();
