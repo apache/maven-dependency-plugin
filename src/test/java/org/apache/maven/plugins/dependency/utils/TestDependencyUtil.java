@@ -19,12 +19,16 @@
 package org.apache.maven.plugins.dependency.utils;
 
 import java.io.File;
+import java.util.Collections;
 
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.DefaultArtifact;
 import org.apache.maven.artifact.handler.ArtifactHandler;
 import org.apache.maven.artifact.versioning.VersionRange;
+import org.apache.maven.model.Dependency;
 import org.apache.maven.plugin.testing.stubs.DefaultArtifactHandlerStub;
+import org.apache.maven.project.MavenProject;
+import org.eclipse.aether.DefaultRepositorySystemSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -71,6 +75,39 @@ class TestDependencyUtil {
         ah = new DefaultArtifactHandlerStub("war", null);
         vr = VersionRange.createFromVersion("1.1-SNAPSHOT");
         sources = new DefaultArtifact("test", "two", vr, Artifact.SCOPE_PROVIDED, "sources", "sources", ah, false);
+    }
+
+    @Test
+    void directDependencyWithEmptyClassifier() {
+        // <classifier></classifier> in the POM means no classifier
+        MavenProject project = projectWithDependency(snap, "1.1-SNAPSHOT");
+        project.getDependencies().get(0).setClassifier("");
+
+        assertThat(DependencyUtil.getDirectDependencyArtifacts(
+                        project, new DefaultRepositorySystemSession().getArtifactTypeRegistry()))
+                .containsExactly(snap);
+    }
+
+    @Test
+    void directDependencyWithVersionRange() {
+        MavenProject project = projectWithDependency(snap, "[1.0,2.0)");
+
+        assertThat(DependencyUtil.getDirectDependencyArtifacts(
+                        project, new DefaultRepositorySystemSession().getArtifactTypeRegistry()))
+                .containsExactly(snap);
+    }
+
+    private static MavenProject projectWithDependency(Artifact resolved, String declaredVersion) {
+        Dependency dependency = new Dependency();
+        dependency.setGroupId(resolved.getGroupId());
+        dependency.setArtifactId(resolved.getArtifactId());
+        dependency.setVersion(declaredVersion);
+        dependency.setType(resolved.getType());
+
+        MavenProject project = new MavenProject();
+        project.getDependencies().add(dependency);
+        project.setArtifacts(Collections.singleton(resolved));
+        return project;
     }
 
     @Test
