@@ -19,7 +19,9 @@
 package org.apache.maven.plugins.dependency.utils;
 
 import java.io.File;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.DefaultArtifact;
@@ -91,6 +93,19 @@ class TestDependencyUtil {
     @Test
     void directDependencyWithVersionRange() {
         MavenProject project = projectWithDependency(snap, "[1.0,2.0)");
+
+        assertThat(DependencyUtil.getDirectDependencyArtifacts(
+                        project, new DefaultRepositorySystemSession().getArtifactTypeRegistry()))
+                .containsExactly(snap);
+    }
+
+    @Test
+    void relocatedDirectDependency() {
+        MavenProject project = projectWithDependency(snap, "1.1-SNAPSHOT");
+        project.getDependencies().get(0).setArtifactId("old-name");
+        snap.setDependencyTrail(Arrays.asList("test:project:jar:1", snap.getId()));
+        release.setDependencyTrail(Arrays.asList("test:project:jar:1", snap.getId(), release.getId()));
+        project.setArtifacts(new LinkedHashSet<>(Arrays.asList(snap, release)));
 
         assertThat(DependencyUtil.getDirectDependencyArtifacts(
                         project, new DefaultRepositorySystemSession().getArtifactTypeRegistry()))
