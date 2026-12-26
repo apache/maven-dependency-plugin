@@ -26,7 +26,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Set;
 
@@ -34,18 +33,8 @@ import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.apache.maven.api.plugin.testing.MojoParameter;
 import org.apache.maven.api.plugin.testing.MojoTest;
 import org.apache.maven.artifact.Artifact;
-import org.apache.maven.artifact.metadata.ArtifactMetadata;
-import org.apache.maven.artifact.repository.ArtifactRepository;
-import org.apache.maven.artifact.repository.ArtifactRepositoryPolicy;
-import org.apache.maven.artifact.repository.MavenArtifactRepository;
-import org.apache.maven.artifact.repository.layout.ArtifactRepositoryLayout;
-import org.apache.maven.artifact.repository.layout.DefaultRepositoryLayout;
-import org.apache.maven.artifact.repository.metadata.RepositoryMetadata;
-import org.apache.maven.artifact.repository.metadata.Snapshot;
-import org.apache.maven.artifact.repository.metadata.SnapshotArtifactRepositoryMetadata;
 import org.apache.maven.artifact.resolver.filter.ScopeArtifactFilter;
 import org.apache.maven.artifact.versioning.VersionRange;
-import org.apache.maven.bridge.MavenRepositorySystem;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugins.dependency.testUtils.DependencyArtifactStubFactory;
 import org.apache.maven.plugins.dependency.utils.DependencyUtil;
@@ -74,9 +63,6 @@ class TestCopyDependenciesMojo2 {
 
     @Inject
     private MavenSession session;
-
-    @Inject
-    private MavenRepositorySystem repositorySystem;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -255,29 +241,8 @@ class TestCopyDependenciesMojo2 {
         mojo.useRepositoryLayout = true;
         mojo.execute();
 
-        File outputDirectory = mojo.outputDirectory;
-        ArtifactRepository targetRepository = new MavenArtifactRepository(
-                "local",
-                outputDirectory.toURI().toURL().toExternalForm(),
-                new DefaultRepositoryLayout(),
-                new ArtifactRepositoryPolicy(),
-                new ArtifactRepositoryPolicy());
-
-        Set<Artifact> artifacts = mojo.getProject().getArtifacts();
-        File baseDirectory = Paths.get(targetRepository.getBasedir()).toFile();
-        assertTrue(baseDirectory.isDirectory());
-
-        for (Artifact artifact : artifacts) {
-            assertArtifactExists(artifact, targetRepository);
-            if (!artifact.getBaseVersion().equals(artifact.getVersion())) {
-                Artifact baseArtifact = repositorySystem.createArtifact(
-                        artifact.getGroupId(),
-                        artifact.getArtifactId(),
-                        artifact.getBaseVersion(),
-                        artifact.getScope(),
-                        artifact.getType());
-                assertArtifactExists(baseArtifact, targetRepository);
-            }
+        for (Artifact artifact : mojo.getProject().getArtifacts()) {
+            assertArtifactExists(artifact, mojo.outputDirectory.toPath());
         }
     }
 
@@ -416,36 +381,24 @@ class TestCopyDependenciesMojo2 {
         Artifact expandedSnapshot = this.stubFactory.createArtifact(
                 groupId, artifactId, VersionRange.createFromVersion(baseVersion), scope, type, classifier, false);
 
-        Snapshot snapshot = new Snapshot();
-        snapshot.setTimestamp("20130710.122148");
-        snapshot.setBuildNumber(1);
-        RepositoryMetadata metadata = new SnapshotArtifactRepositoryMetadata(expandedSnapshot, snapshot);
-        String newVersion = snapshot.getTimestamp() + "-" + snapshot.getBuildNumber();
-        expandedSnapshot.setResolvedVersion(baseVersion.replace(Artifact.SNAPSHOT_VERSION, newVersion));
-        expandedSnapshot.addMetadata(metadata);
+        expandedSnapshot.setResolvedVersion(baseVersion.replace(Artifact.SNAPSHOT_VERSION, "20130710.122148-1"));
         return expandedSnapshot;
     }
 
-    private void assertArtifactExists(Artifact artifact, ArtifactRepository targetRepository) {
+    private static void assertArtifactExists(Artifact artifact, Path repository) {
+        Path directory = repository
+                .resolve(artifact.getGroupId().replace('.', '/'))
+                .resolve(artifact.getArtifactId())
+                .resolve(artifact.getBaseVersion());
+        assertTrue(Files.isDirectory(directory), "Target path doesn't exist: " + directory);
 
-        ArtifactRepositoryLayout layout = targetRepository.getLayout();
-        String pathOf = layout.pathOf(artifact);
+        // an installed snapshot has no timestamp in its file name
+        Path file = directory.resolve(artifact.getArtifactId() + "-" + artifact.getBaseVersion() + "."
+                + artifact.getArtifactHandler().getExtension());
+        assertTrue(Files.isRegularFile(file), "File doesn't exist: " + file);
 
-        // possible change/bug in DefaultArtifactRepositoryLayout.pathOf method between Maven 3 and Maven 3.1
-        pathOf = pathOf.replace("20130710.122148-1", "SNAPSHOT");
-
-        File file = new File(targetRepository.getBasedir(), pathOf);
-
-        Path targetPath = Paths.get(file.getParent());
-        assertTrue(Files.isDirectory(targetPath), "Target path doesn't exist: " + targetPath);
-
-        assertTrue(file.exists(), "File doesn't exist: " + file.getAbsolutePath());
-
-        Collection<ArtifactMetadata> metas = artifact.getMetadataList();
-        for (ArtifactMetadata meta : metas) {
-            File metaFile = new File(
-                    targetRepository.getBasedir(), layout.pathOfLocalRepositoryMetadata(meta, targetRepository));
-            assertTrue(metaFile.exists());
+        if (!artifact.getBaseVersion().equals(artifact.getVersion())) {
+            assertTrue(Files.isRegularFile(directory.resolve("maven-metadata-local.xml")));
         }
     }
 
