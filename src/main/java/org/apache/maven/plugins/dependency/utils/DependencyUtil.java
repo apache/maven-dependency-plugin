@@ -30,6 +30,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -62,8 +63,14 @@ public final class DependencyUtil {
         if (resolved == null || resolved.isEmpty()) {
             return Collections.emptySet();
         }
+        Set<Artifact> direct = new HashSet<>();
         Map<String, Artifact> byKey = new HashMap<>();
         for (Artifact artifact : resolved) {
+            // A relocated artifact no longer has the declared coordinates, but its trail is still project > artifact.
+            List<String> trail = artifact.getDependencyTrail();
+            if (trail != null && trail.size() == 2) {
+                direct.add(artifact);
+            }
             byKey.put(
                     directDependencyKey(
                             artifact.getGroupId(),
@@ -72,7 +79,6 @@ public final class DependencyUtil {
                             artifact.getClassifier()),
                     artifact);
         }
-        Set<Artifact> direct = new HashSet<>();
         for (Dependency dependency : project.getDependencies()) {
             // A type such as test-jar supplies a classifier even when the POM omits it.
             String classifier = dependency.getClassifier();
