@@ -42,8 +42,6 @@ updates:
         versions: [">= 3.10.0"]
       - dependency-name: "org.apache.maven:maven-plugin-api"
         versions: [">= 3.10.0"]
-      - dependency-name: "org.apache.maven:maven-repository-metadata"
-        versions: [">= 3.10.0"]
       - dependency-name: "org.apache.maven:maven-settings"
         versions: [">= 3.10.0"]
 

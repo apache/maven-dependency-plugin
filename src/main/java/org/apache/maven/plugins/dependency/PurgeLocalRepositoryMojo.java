@@ -39,7 +39,6 @@ import java.util.stream.Collectors;
 import org.apache.maven.RepositoryUtils;
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.ArtifactUtils;
-import org.apache.maven.artifact.repository.ArtifactRepository;
 import org.apache.maven.artifact.resolver.ArtifactResolutionException;
 import org.apache.maven.artifact.resolver.filter.ArtifactFilter;
 import org.apache.maven.execution.MavenSession;
@@ -171,12 +170,6 @@ public class PurgeLocalRepositoryMojo extends AbstractMojo {
      */
     @Parameter(property = "reResolve", defaultValue = "true")
     private boolean reResolve;
-
-    /**
-     * The local repository, from which to delete artifacts.
-     */
-    @Parameter(defaultValue = "${localRepository}", readonly = true, required = true)
-    private ArtifactRepository localRepository;
 
     /**
      * Determines how liberally the plugin will delete an artifact from the local repository. Values are: <br/>
@@ -429,7 +422,7 @@ public class PurgeLocalRepositoryMojo extends AbstractMojo {
                 .a(" manual ")
                 .a(theIncludes.size() != 1 ? "dependencies" : "dependency")
                 .a(" from ")
-                .strong(localRepository.getBasedir())
+                .strong(localRepositoryBasedir())
                 .build());
 
         for (String gavPattern : theIncludes) {
@@ -473,16 +466,16 @@ public class PurgeLocalRepositoryMojo extends AbstractMojo {
     private Set<File> localRepositoryRoots(MavenProject theProject, String groupId, String artifactId) {
         LocalRepositoryManager localRepositoryManager =
                 session.getRepositorySession().getLocalRepositoryManager();
+        File basedir = localRepositoryBasedir();
         if (localRepositoryManager == null) {
-            return Collections.singleton(new File(localRepository.getBasedir()));
+            return Collections.singleton(basedir);
         }
-        File basedir = localRepositoryManager.getRepository().getBasedir();
         Set<File> roots = new LinkedHashSet<>();
         roots.add(basedir);
         // A split prefix depends only on installed or cached, the remote repository, and release or snapshot.
         for (String version : Arrays.asList("0", "0-SNAPSHOT")) {
             DefaultArtifact probe = new DefaultArtifact(groupId, artifactId, "pom", version);
-            String layoutPath = localRepository.pathOf(RepositoryUtils.toArtifact(probe));
+            String layoutPath = layoutPath(probe);
             List<String> paths = new ArrayList<>();
             paths.add(localRepositoryManager.getPathForLocalArtifact(probe));
             for (RemoteRepository repository : theProject.getRemoteProjectRepositories()) {
@@ -495,6 +488,28 @@ public class PurgeLocalRepositoryMojo extends AbstractMojo {
             }
         }
         return roots;
+    }
+
+    private File localRepositoryBasedir() {
+        return session.getRepositorySession().getLocalRepository().getBasedir();
+    }
+
+    /**
+     * Returns the path of an artifact in the default repository layout, without the prefixes that a
+     * {@link LocalRepositoryManager} adds for a split local repository.
+     */
+    private static String layoutPath(org.eclipse.aether.artifact.Artifact artifact) {
+        StringBuilder path = new StringBuilder(artifact.getGroupId().replace('.', '/'));
+        path.append('/').append(artifact.getArtifactId());
+        path.append('/').append(artifact.getBaseVersion());
+        path.append('/').append(artifact.getArtifactId()).append('-').append(artifact.getVersion());
+        if (!artifact.getClassifier().isEmpty()) {
+            path.append('-').append(artifact.getClassifier());
+        }
+        if (!artifact.getExtension().isEmpty()) {
+            path.append('.').append(artifact.getExtension());
+        }
+        return path.toString();
     }
 
     /**
@@ -662,7 +677,7 @@ public class PurgeLocalRepositoryMojo extends AbstractMojo {
                 .a(" for project ")
                 .strong(getProjectKey(theProject))
                 .a(" from ")
-                .strong(localRepository.getBasedir())
+                .strong(localRepositoryBasedir())
                 .a(" with artifact ")
                 .strong(resolutionFuzziness)
                 .a(" resolution fuzziness")
@@ -723,8 +738,8 @@ public class PurgeLocalRepositoryMojo extends AbstractMojo {
     private List<File> findDeleteTargets(MavenProject theProject, Artifact artifact) {
         List<File> deleteTargets = new ArrayList<>();
         for (File root : localRepositoryRoots(theProject, artifact.getGroupId(), artifact.getArtifactId())) {
-            // Use localRepository.pathOf() in case artifact.getFile() is not set
-            File deleteTarget = new File(root, localRepository.pathOf(artifact));
+            // Use the layout path in case artifact.getFile() is not set
+            File deleteTarget = new File(root, layoutPath(RepositoryUtils.toArtifact(artifact)));
             for (File target : findDeleteTargets(deleteTarget)) {
                 if (target.exists()) {
                     deleteTargets.add(target);

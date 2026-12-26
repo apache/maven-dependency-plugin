@@ -34,7 +34,6 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.apache.maven.RepositoryUtils;
-import org.apache.maven.artifact.repository.ArtifactRepository;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.model.Plugin;
@@ -217,7 +216,7 @@ public class ResolvePluginsMojo extends AbstractDependencyMojo {
 
                     Set<Artifact> parents = new LinkedHashSet<>();
                     if (includeParents) {
-                        addParentArtifacts(pluginArtifact, getProject().getPluginArtifactRepositories(), parents);
+                        addParentArtifacts(pluginArtifact, true, parents);
                     }
 
                     if (!excludeTransitive) {
@@ -225,7 +224,7 @@ public class ResolvePluginsMojo extends AbstractDependencyMojo {
                                 resolverUtil.resolveDependencies(plugin, getDependencyFilter());
                         if (includeParents) {
                             for (Artifact artifact : pluginDependencies) {
-                                addParentArtifacts(artifact, getProject().getRemoteArtifactRepositories(), parents);
+                                addParentArtifacts(artifact, false, parents);
                             }
                         }
                         for (Artifact artifact : pluginDependencies) {
@@ -280,19 +279,21 @@ public class ResolvePluginsMojo extends AbstractDependencyMojo {
 
     /**
      * Resolves the chain of parent poms of the given artifact and adds them to {@code parents}.
+     *
+     * @param plugin whether to look in the plugin repositories of the project instead of its dependency repositories
      */
-    private void addParentArtifacts(Artifact artifact, List<ArtifactRepository> repositories, Set<Artifact> parents)
+    private void addParentArtifacts(Artifact artifact, boolean plugin, Set<Artifact> parents)
             throws MojoExecutionException, ArtifactResolutionException, ArtifactDescriptorException {
         String key = artifact.toString();
         List<Artifact> chain = parentChains.get(key);
         if (chain == null) {
-            chain = resolveParentChain(artifact, repositories);
+            chain = resolveParentChain(artifact, plugin);
             parentChains.put(key, chain);
         }
         parents.addAll(chain);
     }
 
-    private List<Artifact> resolveParentChain(Artifact artifact, List<ArtifactRepository> repositories)
+    private List<Artifact> resolveParentChain(Artifact artifact, boolean plugin)
             throws MojoExecutionException, ArtifactResolutionException, ArtifactDescriptorException {
         MavenProject current;
         try {
@@ -300,7 +301,10 @@ public class ResolvePluginsMojo extends AbstractDependencyMojo {
                     new DefaultProjectBuildingRequest(session.getProjectBuildingRequest());
             buildingRequest.setProcessPlugins(false);
             buildingRequest.setValidationLevel(VALIDATION_LEVEL_MINIMAL);
-            buildingRequest.setRemoteRepositories(repositories);
+            buildingRequest.setRemoteRepositories(
+                    plugin
+                            ? getProject().getPluginArtifactRepositories()
+                            : getProject().getRemoteArtifactRepositories());
             current = projectBuilder
                     .build(RepositoryUtils.toArtifact(artifact), buildingRequest)
                     .getProject();

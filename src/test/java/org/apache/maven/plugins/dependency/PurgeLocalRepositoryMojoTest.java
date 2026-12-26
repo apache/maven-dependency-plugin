@@ -25,9 +25,6 @@ import java.util.Arrays;
 import java.util.Collections;
 
 import org.apache.maven.artifact.handler.DefaultArtifactHandler;
-import org.apache.maven.artifact.repository.ArtifactRepository;
-import org.apache.maven.artifact.repository.MavenArtifactRepository;
-import org.apache.maven.artifact.repository.layout.DefaultRepositoryLayout;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.MojoExecution;
 import org.apache.maven.plugin.MojoExecution.Source;
@@ -89,6 +86,7 @@ class PurgeLocalRepositoryMojoTest {
         typeRegistry.add(new DefaultArtifactType("custom", "cext", "", "java"));
         repositorySession = mock(RepositorySystemSession.class);
         when(repositorySession.getArtifactTypeRegistry()).thenReturn(typeRegistry);
+        when(repositorySession.getLocalRepository()).thenReturn(new LocalRepository(localRepo.toFile()));
         when(session.getRepositorySession()).thenReturn(repositorySession);
 
         org.apache.maven.artifact.Artifact projectArtifact = new org.apache.maven.artifact.DefaultArtifact(
@@ -101,17 +99,9 @@ class PurgeLocalRepositoryMojoTest {
         MojoExecution mojoExecution = mock(MojoExecution.class);
         when(mojoExecution.getSource()).thenReturn(Source.CLI);
 
-        ArtifactRepository localRepository = new MavenArtifactRepository(
-                "local",
-                localRepo.toUri().toString(),
-                new DefaultRepositoryLayout(),
-                new org.apache.maven.artifact.repository.ArtifactRepositoryPolicy(),
-                new org.apache.maven.artifact.repository.ArtifactRepositoryPolicy());
-
         mojo = new PurgeLocalRepositoryMojo(project, session, resolverUtil);
         setVariableValueToObject(mojo, "reactorProjects", Collections.singletonList(project));
         setVariableValueToObject(mojo, "mojoExecution", mojoExecution);
-        setVariableValueToObject(mojo, "localRepository", localRepository);
         setVariableValueToObject(mojo, "reResolve", false);
         setVariableValueToObject(mojo, "actTransitively", true);
         setVariableValueToObject(mojo, "resolutionFuzziness", "version");
@@ -209,6 +199,33 @@ class PurgeLocalRepositoryMojoTest {
 
         assertThat(installed.getParent().getParent()).doesNotExist();
         assertThat(sibling).exists();
+    }
+
+    @Test
+    void fileFuzzinessDeletesOnlyTheFileWithTheClassifier() throws Exception {
+        Path main = artifactFile("lib", "1.0");
+        Path sources = file(GROUP_PATH + "/lib/1.0/lib-1.0-sources.jar");
+        setVariableValueToObject(mojo, "resolutionFuzziness", "file");
+        resolvesTo(new DefaultArtifact("org.example", "lib", "sources", "jar", "1.0"));
+
+        mojo.execute();
+
+        assertThat(sources).doesNotExist();
+        assertThat(main).exists();
+    }
+
+    @Test
+    void fileFuzzinessDeletesTheTimestampedSnapshotFile() throws Exception {
+        String directory = GROUP_PATH + "/lib/1.0-SNAPSHOT/";
+        Path timestamped = file(directory + "lib-1.0-20261226.120000-1.jar");
+        Path snapshot = file(directory + "lib-1.0-SNAPSHOT.jar");
+        setVariableValueToObject(mojo, "resolutionFuzziness", "file");
+        resolvesTo(artifact("lib", "1.0-20261226.120000-1"));
+
+        mojo.execute();
+
+        assertThat(timestamped).doesNotExist();
+        assertThat(snapshot).exists();
     }
 
     @Test
