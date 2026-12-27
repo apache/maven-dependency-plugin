@@ -23,6 +23,7 @@ import javax.inject.Inject;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -50,6 +51,7 @@ import org.apache.maven.project.ProjectBuilder;
 import org.apache.maven.project.ProjectBuildingException;
 import org.apache.maven.project.ProjectBuildingRequest;
 import org.eclipse.aether.artifact.Artifact;
+import org.eclipse.aether.artifact.ArtifactProperties;
 import org.eclipse.aether.resolution.ArtifactDescriptorException;
 import org.eclipse.aether.resolution.ArtifactResolutionException;
 import org.eclipse.aether.resolution.DependencyResolutionException;
@@ -295,6 +297,15 @@ public class ResolvePluginsMojo extends AbstractDependencyMojo {
 
     private List<Artifact> resolveParentChain(Artifact artifact, boolean plugin)
             throws MojoExecutionException, ArtifactResolutionException, ArtifactDescriptorException {
+        // scope system: a local file, which may have no POM in any repository
+        if (artifact.getProperty(ArtifactProperties.LOCAL_PATH, null) != null
+                && !resolverUtil.isPomAvailable(
+                        artifact,
+                        plugin
+                                ? getProject().getRemotePluginRepositories()
+                                : getProject().getRemoteProjectRepositories())) {
+            return Collections.emptyList();
+        }
         MavenProject current;
         try {
             ProjectBuildingRequest buildingRequest =

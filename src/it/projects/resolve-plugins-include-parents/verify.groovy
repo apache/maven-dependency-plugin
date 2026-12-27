@@ -20,10 +20,11 @@
 
 def lines = new File(basedir, "target/resolved.txt").readLines()*.trim()
 
-// the plugin, its dependency and the parent chains of both
+// the plugin, its dependencies and their parent chains; the system-scoped one has no POM and so no parents
 [
     "org.apache.maven.its.dependency:resolve-plugins-plugin:jar:1.0",
     "org.apache.maven.its.dependency:resolve-plugins-dep:jar:1.0",
+    "org.apache.maven.its.dependency:resolve-plugins-system:jar:1.0",
     "org.apache.maven.its.dependency:resolve-plugins-parent:pom:1.0",
     "org.apache.maven.its.dependency:resolve-plugins-grandparent:pom:1.0",
     "org.apache.maven.its.dependency:resolve-plugins-dep-parent:pom:1.0"

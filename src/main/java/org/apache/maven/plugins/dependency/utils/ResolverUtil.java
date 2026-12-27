@@ -276,6 +276,24 @@ public class ResolverUtil {
     }
 
     /**
+     * Tells whether the POM of an artifact can be resolved.
+     *
+     * @param artifact the artifact
+     * @param repositories the repositories to look in
+     * @return {@code true} if the local repository or one of the repositories has the POM
+     */
+    public boolean isPomAvailable(Artifact artifact, List<RemoteRepository> repositories) {
+        Artifact pom =
+                new DefaultArtifact(artifact.getGroupId(), artifact.getArtifactId(), "pom", artifact.getVersion());
+        try {
+            resolveArtifacts(Collections.singletonList(pom), repositories);
+            return true;
+        } catch (ArtifactResolutionException e) {
+            return false;
+        }
+    }
+
+    /**
      * Resolve the version range of a given artifact to the highest version in the range.
      *
      * @param artifact     an artifact with a version range as its version

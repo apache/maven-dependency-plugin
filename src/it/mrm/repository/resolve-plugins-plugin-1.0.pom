@@ -33,4 +33,15 @@
 
   <artifactId>resolve-plugins-plugin</artifactId>
   <packaging>maven-plugin</packaging>
+
+  <dependencies>
+    <!-- a file of the JDK, so there is no POM for it in any repository -->
+    <dependency>
+      <groupId>org.apache.maven.its.dependency</groupId>
+      <artifactId>resolve-plugins-system</artifactId>
+      <version>1.0</version>
+      <scope>system</scope>
+      <systemPath>${java.home}/lib/security/cacerts</systemPath>
+    </dependency>
+  </dependencies>
 </project>
