@@ -55,6 +55,7 @@ import org.eclipse.aether.DefaultRepositorySystemSession;
 import org.eclipse.aether.RepositorySystem;
 import org.eclipse.aether.RepositorySystemSession;
 import org.eclipse.aether.artifact.Artifact;
+import org.eclipse.aether.artifact.ArtifactProperties;
 import org.eclipse.aether.artifact.ArtifactType;
 import org.eclipse.aether.artifact.ArtifactTypeRegistry;
 import org.eclipse.aether.artifact.DefaultArtifact;
@@ -181,6 +182,46 @@ public class ResolverUtil {
         PreorderNodeListGenerator nodeListGenerator = new PreorderNodeListGenerator();
         result.getRoot().accept(nodeListGenerator);
         return nodeListGenerator.getDependencies(true);
+    }
+
+    /**
+     * Finds the systemPath of a system scoped dependency of the current project that is declared in the POM of another
+     * dependency. The dependencies are collected in one graph, as Maven does for the project, because the systemPath
+     * depends on which declaration wins. No artifact is downloaded.
+     *
+     * @param artifact the system scoped artifact
+     * @return the systemPath, or {@code null} if the graph has no systemPath for the artifact
+     * @throws DependencyCollectionException if the graph cannot be collected
+     */
+    public String findTransitiveSystemPath(org.apache.maven.artifact.Artifact artifact)
+            throws DependencyCollectionException {
+        MavenSession session = mavenSessionProvider.get();
+        MavenProject project = session.getCurrentProject();
+        ArtifactTypeRegistry typeRegistry = session.getRepositorySession().getArtifactTypeRegistry();
+
+        CollectRequest request = new CollectRequest();
+        request.setRootArtifact(RepositoryUtils.toArtifact(project.getArtifact()));
+        request.setRepositories(project.getRemoteProjectRepositories());
+        project.getDependencies().forEach(d -> request.addDependency(RepositoryUtils.toDependency(d, typeRegistry)));
+        if (project.getDependencyManagement() != null) {
+            project.getDependencyManagement()
+                    .getDependencies()
+                    .forEach(d -> request.addManagedDependency(RepositoryUtils.toDependency(d, typeRegistry)));
+        }
+
+        PreorderNodeListGenerator nodes = new PreorderNodeListGenerator();
+        repositorySystem
+                .collectDependencies(session.getRepositorySession(), request)
+                .getRoot()
+                .accept(nodes);
+        Artifact wanted = RepositoryUtils.toArtifact(artifact);
+        for (Dependency dependency : nodes.getDependencies(true)) {
+            String systemPath = dependency.getArtifact().getProperty(ArtifactProperties.LOCAL_PATH, null);
+            if (systemPath != null && ArtifactIdUtils.equalsId(wanted, dependency.getArtifact())) {
+                return systemPath;
+            }
+        }
+        return null;
     }
 
     /**

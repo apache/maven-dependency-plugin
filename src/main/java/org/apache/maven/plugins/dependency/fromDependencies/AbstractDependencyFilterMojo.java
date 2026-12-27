@@ -61,6 +61,7 @@ import org.apache.maven.shared.artifact.filter.collection.FilterArtifacts;
 import org.apache.maven.shared.artifact.filter.collection.ProjectTransitivityFilter;
 import org.apache.maven.shared.artifact.filter.collection.ScopeFilter;
 import org.apache.maven.shared.artifact.filter.collection.TypeFilter;
+import org.eclipse.aether.collection.DependencyCollectionException;
 import org.eclipse.aether.repository.RemoteRepository;
 import org.eclipse.aether.resolution.ArtifactDescriptorException;
 import org.eclipse.aether.resolution.ArtifactResolutionException;
@@ -547,15 +548,26 @@ public abstract class AbstractDependencyFilterMojo extends AbstractDependencyMoj
         if (getProject().getDependencyManagement() != null) {
             candidates.addAll(getProject().getDependencyManagement().getDependencies());
         }
+        String systemPath = null;
         for (Dependency dependency : candidates) {
             if (key.equals(dependency.getManagementKey()) && dependency.getSystemPath() != null) {
-                File file = new File(dependency.getSystemPath());
-                if (!file.isFile()) {
-                    throw new MojoExecutionException(
-                            "The systemPath of " + artifact.getId() + " does not exist: " + file);
-                }
-                return file;
+                systemPath = dependency.getSystemPath();
+                break;
             }
+        }
+        if (systemPath == null) {
+            try {
+                systemPath = resolverUtil.findTransitiveSystemPath(artifact);
+            } catch (DependencyCollectionException e) {
+                throw new MojoExecutionException("Could not find the systemPath of " + artifact.getId(), e);
+            }
+        }
+        if (systemPath != null) {
+            File file = new File(systemPath);
+            if (!file.isFile()) {
+                throw new MojoExecutionException("The systemPath of " + artifact.getId() + " does not exist: " + file);
+            }
+            return file;
         }
         throw new MojoExecutionException(
                 "No systemPath is declared for the system scoped dependency " + artifact.getId());
