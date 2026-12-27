@@ -61,6 +61,7 @@ import org.apache.maven.shared.artifact.filter.collection.FilterArtifacts;
 import org.apache.maven.shared.artifact.filter.collection.ProjectTransitivityFilter;
 import org.apache.maven.shared.artifact.filter.collection.ScopeFilter;
 import org.apache.maven.shared.artifact.filter.collection.TypeFilter;
+import org.eclipse.aether.artifact.ArtifactProperties;
 import org.eclipse.aether.collection.DependencyCollectionException;
 import org.eclipse.aether.repository.RemoteRepository;
 import org.eclipse.aether.resolution.ArtifactDescriptorException;
@@ -450,7 +451,9 @@ public abstract class AbstractDependencyFilterMojo extends AbstractDependencyMoj
         if (includeParents) {
             // add dependencies parents
             for (Artifact dep : artifacts) {
-                addParentArtifacts(buildProjectFromArtifact(dep), parentArtifacts);
+                if (hasPom(dep)) {
+                    addParentArtifacts(buildProjectFromArtifact(dep), parentArtifacts);
+                }
             }
 
             // add current project parent
@@ -459,7 +462,9 @@ public abstract class AbstractDependencyFilterMojo extends AbstractDependencyMoj
         if (includeImportedBoms) {
             Set<String> visitedBoms = new HashSet<>();
             for (Artifact dep : artifacts) {
-                addImportedBomArtifacts(buildProjectFromArtifact(dep), parentArtifacts, visitedBoms);
+                if (hasPom(dep)) {
+                    addImportedBomArtifacts(buildProjectFromArtifact(dep), parentArtifacts, visitedBoms);
+                }
             }
             addImportedBomArtifacts(getProject(), parentArtifacts, visitedBoms);
         }
@@ -571,6 +576,13 @@ public abstract class AbstractDependencyFilterMojo extends AbstractDependencyMoj
         }
         throw new MojoExecutionException(
                 "No systemPath is declared for the system scoped dependency " + artifact.getId());
+    }
+
+    /** A dependency of scope system is a local file, so it may have no POM in any repository. */
+    private boolean hasPom(Artifact dependency) {
+        return !Artifact.SCOPE_SYSTEM.equals(dependency.getScope())
+                || resolverUtil.isPomAvailable(
+                        RepositoryUtils.toArtifact(dependency), getProject().getRemoteProjectRepositories());
     }
 
     private MavenProject buildProjectFromArtifact(Artifact artifact) throws MojoExecutionException {
@@ -856,7 +868,18 @@ public abstract class AbstractDependencyFilterMojo extends AbstractDependencyMoj
         Collection<org.eclipse.aether.artifact.Artifact> depArtifacts =
                 resolverUtil.resolveDependencies(dependency.getArtifact(), remoteRepositories);
 
-        return depArtifacts.stream().map(RepositoryUtils::toArtifact).collect(Collectors.toSet());
+        return depArtifacts.stream()
+                .map(AbstractDependencyFilterMojo::toArtifactWithSystemScope)
+                .collect(Collectors.toSet());
+    }
+
+    /** The resolver artifact has no scope, but only a system scoped dependency has a local path. */
+    private static Artifact toArtifactWithSystemScope(org.eclipse.aether.artifact.Artifact resolved) {
+        Artifact artifact = RepositoryUtils.toArtifact(resolved);
+        if (resolved.getProperty(ArtifactProperties.LOCAL_PATH, null) != null) {
+            artifact.setScope(Artifact.SCOPE_SYSTEM);
+        }
+        return artifact;
     }
 
     /**
