@@ -275,6 +275,20 @@ class ResolveAfterFilteringTest {
     }
 
     @Test
+    void systemScopeArtifactOfAnotherDependencyTakesItsFileFromTheSystemPathInThatPom() throws Exception {
+        resolvesEverythingRequested();
+        Artifact system = unresolvedArtifact("system-lib", "system");
+        project.getArtifacts().add(system);
+        File systemJar = fileFor(system);
+        when(resolverUtil.findTransitiveSystemPath(system)).thenReturn(systemJar.getAbsolutePath());
+
+        copyMojo("").getDependencySets(true);
+
+        assertEquals(systemJar, system.getFile());
+        assertFalse(requestedArtifactIds().contains("system-lib"));
+    }
+
+    @Test
     void systemScopeArtifactWithMissingFileFailsClearly() throws Exception {
         resolvesEverythingRequested();
         addSystemDependency(new File(tempDir, "does-not-exist.jar").getAbsolutePath());
