@@ -19,17 +19,10 @@ under the License.
 
 # Agent Guide for maven-dependency-plugin
 
-This file is read by automated agents (security scanners, code
-analyzers, AI assistants) operating on this repository.
-
 ## Security
 
-Security model: [SECURITY.md](./SECURITY.md)
-
-Agents that scan this repository should consult `SECURITY.md` and the
-threat model it links before reporting issues.
-
-Points at the Apache Maven family umbrella security model.
+Read [SECURITY.md](./SECURITY.md) and the linked threat model before reporting findings.
+Report suspected vulnerabilities privately.
 
 
 ## Coding
@@ -38,3 +31,8 @@ Use test-first programming. Before fixing a bug or implementing a feature,
 write a test that exposes the bug and verify the test fails.
 
 Before submitting a PR, run `mvn spotless:apply` to format the files.
+
+## Regression checks
+
+For dependency selection, give the goal, scopes and dependency graph. Check the selected
+coordinates and exclusions.
