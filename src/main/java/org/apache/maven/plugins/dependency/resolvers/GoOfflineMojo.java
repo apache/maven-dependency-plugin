@@ -66,6 +66,7 @@ import org.eclipse.aether.resolution.ArtifactDescriptorException;
 import org.eclipse.aether.resolution.ArtifactResolutionException;
 import org.eclipse.aether.resolution.ArtifactResult;
 import org.eclipse.aether.resolution.DependencyResolutionException;
+import org.eclipse.aether.util.filter.AndDependencyFilter;
 import org.sonatype.plexus.build.incremental.BuildContext;
 
 import static java.util.Optional.ofNullable;
@@ -196,15 +197,20 @@ public class GoOfflineMojo extends AbstractDependencyFilterMojo {
 
         List<org.eclipse.aether.graph.Dependency> managedDependencies = managedDependencies(artifactTypeRegistry);
 
-        DependencyFilter graphReactorFilter = null;
+        DependencyFilter graphFilter = null;
         if (this.excludeReactor) {
-            graphReactorFilter = new ExcludeReactorProjectsGraphDependencyFilter(session.getProjects());
+            graphFilter = new ExcludeReactorProjectsGraphDependencyFilter(session.getProjects());
+        }
+
+        if (excludeTransitive) {
+            // only direct dependencies have the root node as their single parent
+            graphFilter = AndDependencyFilter.newInstance(graphFilter, (node, parents) -> parents.size() == 1);
         }
 
         CollectRequest collectRequest = new CollectRequest(
                 dependableCoordinates, managedDependencies, getProject().getRemoteProjectRepositories());
         collectRequest.setRootArtifact(RepositoryUtils.toArtifact(getProject().getArtifact()));
-        return getResolverUtil().resolveDependencies(collectRequest, graphReactorFilter);
+        return getResolverUtil().resolveDependencies(collectRequest, graphFilter);
     }
 
     /**
