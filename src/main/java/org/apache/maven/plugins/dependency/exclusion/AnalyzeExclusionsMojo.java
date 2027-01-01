@@ -85,11 +85,12 @@ public class AnalyzeExclusionsMojo extends AbstractMojo {
     private boolean exclusionFail;
 
     /**
-     * Skip plugin execution completely.
+     * Skip plugin execution completely. On the command line, use <code>-Dmdep.skip</code> or, since 3.12.0,
+     * <code>-Dmdep.analyze.skip</code>; <code>-Dmdep.skip</code> wins if both are set.
      *
      * @since 3.7.0
      */
-    @Parameter(property = "mdep.skip", defaultValue = "false")
+    @Parameter(property = "mdep.skip", defaultValue = "${mdep.analyze.skip}")
     private boolean skip;
 
     /**
