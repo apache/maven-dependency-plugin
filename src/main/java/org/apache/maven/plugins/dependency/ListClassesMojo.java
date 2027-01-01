@@ -35,6 +35,7 @@ import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.dependency.utils.ParamArtifact;
 import org.apache.maven.plugins.dependency.utils.ResolverUtil;
 import org.eclipse.aether.artifact.Artifact;
+import org.eclipse.aether.repository.RemoteRepository;
 import org.eclipse.aether.resolution.ArtifactDescriptorException;
 import org.eclipse.aether.resolution.ArtifactResolutionException;
 import org.eclipse.aether.resolution.DependencyResolutionException;
@@ -154,24 +155,29 @@ public class ListClassesMojo extends AbstractMojo {
         }
 
         if (!paramArtifact.isDataSet()) {
-            throw new MojoExecutionException("You must specify an artifact OR GAV separately, "
+            throw new MojoFailureException("You must specify an artifact OR GAV separately, "
                     + "e.g. -Dartifact=org.apache.maven.plugins:maven-downloader-plugin:1.0 OR "
                     + "-DgroupId=org.apache.maven.plugins -DartifactId=maven-downloader-plugin -Dversion=1.0");
         }
 
-        Artifact artifact = resolverUtil.createArtifactFromParams(paramArtifact);
+        Artifact artifact;
+        List<RemoteRepository> repositories;
+        try {
+            artifact = resolverUtil.createArtifactFromParams(paramArtifact);
+            repositories = resolverUtil.remoteRepositories(remoteRepositories);
+        } catch (IllegalArgumentException e) {
+            throw new MojoFailureException(e.getMessage(), e);
+        }
 
         try {
             if (transitive) {
-                List<Artifact> artifacts =
-                        resolverUtil.resolveDependencies(artifact, resolverUtil.remoteRepositories(remoteRepositories));
+                List<Artifact> artifacts = resolverUtil.resolveDependencies(artifact, repositories);
 
                 for (Artifact a : artifacts) {
                     printClassesFromArtifactResult(a.getFile());
                 }
             } else {
-                Artifact a =
-                        resolverUtil.resolveArtifact(artifact, resolverUtil.remoteRepositories(remoteRepositories));
+                Artifact a = resolverUtil.resolveArtifact(artifact, repositories);
                 printClassesFromArtifactResult(a.getFile());
             }
         } catch (IOException
