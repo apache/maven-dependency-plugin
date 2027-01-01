@@ -451,6 +451,43 @@ class TestUnpackMojo {
 
     @Test
     @InjectMojo(goal = "unpack")
+    @MojoParameter(name = "encoding", value = "ISO-8859-1")
+    void testUnpackUsesEncodingOfTheGoal(UnpackMojo mojo) throws Exception {
+        unpackLatin1Entry(mojo, null);
+    }
+
+    @Test
+    @InjectMojo(goal = "unpack")
+    @MojoParameter(name = "encoding", value = "UTF-8")
+    void testUnpackPrefersEncodingOfTheArtifactItem(UnpackMojo mojo) throws Exception {
+        unpackLatin1Entry(mojo, "ISO-8859-1");
+    }
+
+    private void unpackLatin1Entry(UnpackMojo mojo, String itemEncoding) throws Exception {
+        File repo = new File(tempDir, "remote-repo");
+        File dir = new File(repo, "remote/latin1/1.0");
+        Files.createDirectories(dir.toPath());
+        try (ZipOutputStream zip = new ZipOutputStream(
+                Files.newOutputStream(new File(dir, "latin1-1.0.jar").toPath()), StandardCharsets.ISO_8859_1)) {
+            zip.putNextEntry(new ZipEntry("caf\u00e9.txt"));
+            zip.closeEntry();
+        }
+
+        ArtifactItem item = new ArtifactItem();
+        item.setGroupId("remote");
+        item.setArtifactId("latin1");
+        item.setVersion("1.0");
+        item.setEncoding(itemEncoding);
+        mojo.setArtifactItems(Collections.singletonList(item));
+        mojo.setRemoteRepositories(Collections.singletonList("remote-repo::default::" + repo.toURI()));
+
+        mojo.execute();
+
+        assertTrue(new File(mojo.getOutputDirectory(), "caf\u00e9.txt").isFile());
+    }
+
+    @Test
+    @InjectMojo(goal = "unpack")
     void testArtifactNotFound(UnpackMojo mojo) throws Exception {
         ArtifactItem item = new ArtifactItem();
 
