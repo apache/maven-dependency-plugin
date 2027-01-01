@@ -31,6 +31,7 @@ import org.apache.maven.api.plugin.testing.MojoParameter;
 import org.apache.maven.api.plugin.testing.MojoTest;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.internal.aether.DefaultRepositorySystemSessionFactory;
+import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.logging.Log;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -141,5 +142,32 @@ class TestListClassesMojo {
 
         verify(log, Mockito.times(expectedLogArgs.size())).info(infoArgsCaptor.capture());
         Assertions.assertEquals(expectedLogArgs, infoArgsCaptor.getAllValues());
+    }
+
+    @Test
+    @InjectMojo(goal = "list-classes")
+    void testListClassesWithoutCoordinatesFails(ListClassesMojo mojo) {
+        MojoFailureException e = Assertions.assertThrows(MojoFailureException.class, mojo::execute);
+
+        Assertions.assertTrue(e.getMessage().startsWith("You must specify an artifact"), e.getMessage());
+    }
+
+    @Test
+    @InjectMojo(goal = "list-classes")
+    @MojoParameter(name = "artifact", value = "a:b")
+    void testListClassesInvalidArtifactFails(ListClassesMojo mojo) {
+        MojoFailureException e = Assertions.assertThrows(MojoFailureException.class, mojo::execute);
+
+        Assertions.assertTrue(e.getMessage().startsWith("Invalid artifact format: a:b"), e.getMessage());
+    }
+
+    @Test
+    @InjectMojo(goal = "list-classes")
+    @MojoParameter(name = "artifact", value = "org.apache.commons:commons-lang3:3.6")
+    @MojoParameter(name = "remoteRepositories", value = "a::b::c::d")
+    void testListClassesInvalidRepositoryFails(ListClassesMojo mojo) {
+        MojoFailureException e = Assertions.assertThrows(MojoFailureException.class, mojo::execute);
+
+        Assertions.assertEquals("Invalid repository: a::b::c::d", e.getMessage());
     }
 }
