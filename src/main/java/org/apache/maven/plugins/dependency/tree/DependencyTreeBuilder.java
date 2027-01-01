@@ -189,7 +189,7 @@ class DependencyTreeBuilder {
         if (!included) {
             buffer.append('(');
         }
-        buffer.append(artifact);
+        buffer.append(nodeString(artifact));
 
         List<String> items = new ArrayList<>();
         if (info.getPremanagedVersion() != null) {

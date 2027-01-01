@@ -48,6 +48,12 @@
       <version>1.0.0</version>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.apache.maven.its.dependency</groupId>
+      <artifactId>d-without-dep</artifactId>
+      <version>3.2.1</version>
+      <optional>true</optional>
+    </dependency>
   </dependencies>
 
   <build>
