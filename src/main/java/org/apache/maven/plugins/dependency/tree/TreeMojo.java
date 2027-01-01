@@ -213,6 +213,18 @@ public class TreeMojo extends AbstractMojo {
     private boolean showSizes;
 
     /**
+     * The number of levels of dependencies to show below the project: <code>1</code> shows the direct dependencies,
+     * <code>0</code> only the project. The whole tree is shown if not set. The limit applies after <code>scope</code>,
+     * <code>excludes</code> and <code>includes</code> filtered the tree, so a path to an artifact matched by
+     * <code>includes</code> below the limit is cut at the limit. The totals of <code>showSizes</code> still count the
+     * dependencies below the limit.
+     *
+     * @since 3.12.0
+     */
+    @Parameter(property = "depth")
+    private Integer depth;
+
+    /**
      * The computed dependency tree root node of the Maven project.
      */
     private DependencyNode rootNode;
@@ -258,6 +270,10 @@ public class TreeMojo extends AbstractMojo {
         if (isSkip()) {
             getLog().info("Skipping plugin execution");
             return;
+        }
+
+        if (depth != null && depth < 0) {
+            throw new MojoExecutionException("The depth parameter must not be negative, but is " + depth);
         }
 
         if (outputType != null && !OUTPUT_TYPES.contains(outputType)) {
@@ -381,6 +397,9 @@ public class TreeMojo extends AbstractMojo {
         DependencyNode displayed =
                 theRootNode.filter(null, createExcludesDependencyNodeFilter(), createIncludesDependencyNodeFilter());
         if (displayed != null) {
+            if (depth != null) {
+                displayed.limitDepth(depth);
+            }
             if (completeRoot != null) {
                 annotateSizes(displayed, completeRoot);
             }

@@ -208,6 +208,21 @@ public class DependencyNode {
     }
 
     /**
+     * Removes the descendants that are more than <code>depth</code> levels below this node.
+     *
+     * @param depth the number of levels to keep, not negative
+     */
+    void limitDepth(int depth) {
+        if (depth == 0) {
+            children = Collections.emptyList();
+            return;
+        }
+        for (DependencyNode child : children) {
+            child.limitDepth(depth - 1);
+        }
+    }
+
+    /**
      * What the verbose tree knows about a node besides its artifact: whether it is omitted and why, and the version and
      * scope that dependency management or scope selection replaced.
      *
