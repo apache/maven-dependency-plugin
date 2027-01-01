@@ -28,6 +28,7 @@ import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
+import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
 
 /**
@@ -42,6 +43,14 @@ public class DisplayAncestorsMojo extends AbstractMojo {
 
     private MavenProject project;
 
+    /**
+     * Skip plugin execution completely.
+     *
+     * @since 3.12.0
+     */
+    @Parameter(property = "mdep.skip", defaultValue = "false")
+    private boolean skip;
+
     @Inject
     public DisplayAncestorsMojo(MavenProject project) {
         this.project = project;
@@ -49,6 +58,11 @@ public class DisplayAncestorsMojo extends AbstractMojo {
 
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
+        if (skip) {
+            getLog().info("Skipping plugin execution");
+            return;
+        }
+
         final List<String> ancestors = collectAncestors();
 
         if (ancestors.isEmpty()) {

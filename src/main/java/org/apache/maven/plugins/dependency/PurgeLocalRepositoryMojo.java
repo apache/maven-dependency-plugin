@@ -206,11 +206,12 @@ public class PurgeLocalRepositoryMojo extends AbstractMojo {
     private boolean snapshotsOnly;
 
     /**
-     * Skip plugin execution completely.
+     * Skip plugin execution completely. On the command line, use <code>-Dskip</code> or, since 3.12.0,
+     * <code>-Dmdep.skip</code>; <code>-Dskip</code> wins if both are set.
      *
      * @since 2.7
      */
-    @Parameter(property = "skip", defaultValue = "false")
+    @Parameter(property = "skip", defaultValue = "${mdep.skip}")
     private boolean skip;
 
     @Inject
