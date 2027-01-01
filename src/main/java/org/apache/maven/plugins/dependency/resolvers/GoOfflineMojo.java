@@ -76,6 +76,11 @@ import static java.util.Optional.ofNullable;
  * resolves the {@code annotationProcessorPaths} configured for the {@code maven-compiler-plugin}, in the plugin
  * configuration and in each execution, together with their transitive dependencies. The scope filters of this goal
  * treat these paths as compile scope dependencies.
+ * <p>
+ * This goal accepts the following parameters of the other dependency goals and ignores them: {@code classifier},
+ * {@code type}, {@code overWriteReleases}, {@code overWriteSnapshots}, {@code overWriteIfNewer},
+ * {@code markersDirectory}, {@code prependGroupId} and {@code graphRoots}.
+ * </p>
  *
  * @author <a href="mailto:brianf@apache.org">Brian Fox</a>
  * @author Maarten Mulders
