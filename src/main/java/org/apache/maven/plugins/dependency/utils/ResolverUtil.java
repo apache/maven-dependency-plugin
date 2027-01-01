@@ -582,7 +582,7 @@ public class ResolverUtil {
                 .collect(Collectors.toList());
 
         List<RemoteRepository> repositories =
-                new ArrayList<>(session.getCurrentProject().getRemoteProjectRepositories());
+                new ArrayList<>(session.getCurrentProject().getRemotePluginRepositories());
 
         return resolveOnce(
                 Arrays.asList("dependencies", artifact, pluginDependencies, repositories),

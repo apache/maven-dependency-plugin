@@ -58,6 +58,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -148,7 +149,7 @@ class ResolverUtilPluginResolutionTest {
         resolverUtil.resolveDependencies(plugin(), d -> true);
 
         verify(repositorySystem, times(2)).resolveArtifact(any(), any());
-        verify(repositorySystem).resolveDependencies(any(), any());
+        verify(repositorySystem, times(2)).resolveDependencies(any(), any());
 
         repositories("other", "other");
         resolverUtil.resolvePlugin(plugin());
@@ -156,6 +157,19 @@ class ResolverUtilPluginResolutionTest {
 
         verify(repositorySystem, times(2)).resolveArtifact(any(), any());
         verify(repositorySystem, times(2)).resolveDependencies(any(), any());
+    }
+
+    @Test
+    void pluginDependenciesAreCollectedFromPluginRepositories() throws Exception {
+        repositories("plugins", "central");
+        ArgumentCaptor<DependencyRequest> request = ArgumentCaptor.forClass(DependencyRequest.class);
+
+        resolverUtil.resolveDependencies(plugin(dependency("1")), d -> true);
+
+        verify(repositorySystem).resolveDependencies(any(), request.capture());
+        assertThat(request.getValue().getCollectRequest().getRepositories())
+                .extracting(RemoteRepository::getId)
+                .containsExactly("plugins");
     }
 
     @Test
