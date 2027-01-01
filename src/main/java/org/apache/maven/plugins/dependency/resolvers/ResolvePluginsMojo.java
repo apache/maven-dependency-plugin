@@ -262,14 +262,14 @@ public class ResolvePluginsMojo extends AbstractDependencyMojo {
                     }
                 }
                 sb.append(System.lineSeparator());
+            }
 
-                String output = sb.toString();
-                if (outputFile == null) {
-                    DependencyUtil.log(output, getLog());
-                } else {
-                    String encoding = Objects.toString(outputEncoding, "UTF-8");
-                    DependencyUtil.write(output, outputFile, appendOutput, encoding);
-                }
+            String output = sb.toString();
+            if (outputFile == null) {
+                DependencyUtil.log(output, getLog());
+            } else {
+                String encoding = Objects.toString(outputEncoding, "UTF-8");
+                DependencyUtil.write(output, outputFile, appendOutput, encoding);
             }
         } catch (IOException
                 | ArtifactResolutionException

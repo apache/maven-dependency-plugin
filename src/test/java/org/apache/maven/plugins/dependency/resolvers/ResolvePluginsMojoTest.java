@@ -93,8 +93,9 @@ class ResolvePluginsMojoTest {
         model.setBuild(new Build());
         project = new MavenProject(model);
         when(resolverUtil.getProjectPlugins(project)).thenReturn(Collections.singletonList(plugin));
-        when(resolverUtil.resolvePlugin(plugin)).thenReturn(pluginArtifact);
-        when(resolverUtil.resolveDependencies(eq(plugin), any()))
+        lenient().when(resolverUtil.resolvePlugin(plugin)).thenReturn(pluginArtifact);
+        lenient()
+                .when(resolverUtil.resolveDependencies(eq(plugin), any()))
                 .thenReturn(Collections.singletonList(dependencyArtifact));
         lenient().when(session.getProjectBuildingRequest()).thenReturn(new DefaultProjectBuildingRequest());
 
@@ -172,6 +173,15 @@ class ResolvePluginsMojoTest {
         assertThat(output.split("g:dep-parent:pom:1.0", -1)).hasSize(3);
         verify(projectBuilder, times(1))
                 .build(argThat((org.apache.maven.artifact.Artifact a) -> "dep".equals(a.getArtifactId())), any());
+    }
+
+    @Test
+    void emptyResultIsWrittenToOutputFile() throws Exception {
+        when(resolverUtil.getProjectPlugins(project)).thenReturn(Collections.emptyList());
+
+        String output = execute(false);
+
+        assertThat(output).contains("The following plugins have been resolved:" + System.lineSeparator() + "   none");
     }
 
     private String execute(boolean includeParents) throws Exception {
