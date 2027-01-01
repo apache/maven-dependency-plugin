@@ -183,6 +183,26 @@ public class BuildClasspathMojo extends AbstractDependencyFilterMojo implements 
     @Parameter(property = "mdep.useBaseVersion", defaultValue = "true")
     private boolean useBaseVersion = true;
 
+    /**
+     * If we should exclude optional dependencies, that is artifacts for which
+     * {@code Artifact.isOptional()} is {@code true}.
+     * This has no effect when {@code graphRoots} is set, because the artifacts of a sub tree are converted without the
+     * optional flag of their dependency.
+     *
+     * @since 3.12.0
+     */
+    @Parameter(property = "excludeOptional", defaultValue = "false")
+    private boolean excludeOptional;
+
+    /**
+     * If we should exclude artifacts that are projects of the current reactor build, matched by groupId,
+     * artifactId and version.
+     *
+     * @since 3.12.0
+     */
+    @Parameter(property = "excludeReactor", defaultValue = "false")
+    private boolean excludeReactor;
+
     private final MavenProjectHelper projectHelper;
 
     @Inject
@@ -413,6 +433,16 @@ public class BuildClasspathMojo extends AbstractDependencyFilterMojo implements 
         String s2 = art2.getGroupId() + art2.getArtifactId() + art2.getVersion();
 
         return s1.compareTo(s2);
+    }
+
+    @Override
+    protected boolean isExcludeOptional() {
+        return excludeOptional;
+    }
+
+    @Override
+    protected boolean isExcludeReactor() {
+        return excludeReactor;
     }
 
     @Override
