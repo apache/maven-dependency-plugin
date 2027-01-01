@@ -22,11 +22,13 @@ import javax.inject.Inject;
 
 import java.io.File;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
 import org.apache.maven.api.plugin.testing.InjectMojo;
+import org.apache.maven.api.plugin.testing.MojoParameter;
 import org.apache.maven.api.plugin.testing.MojoTest;
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.DefaultArtifact;
@@ -300,6 +302,43 @@ class TestBuildClasspathMojo {
                         + ":PREFIX/org.codehaus.plexus.plexus-utils-1.4.1.jar"
                         + ":PREFIX/org.apache.maven.maven-project-2.0.6.jar",
                 mojo.readClasspathFile());
+    }
+
+    @Test
+    @InjectMojo(goal = "build-classpath")
+    @MojoParameter(name = "excludeOptional", value = "true")
+    void testExcludeOptional(BuildClasspathMojo mojo) throws Exception {
+        Artifact optional = artifact("org.test", "optional", "1.0", "");
+        optional.setOptional(true);
+        when(project.getArtifacts())
+                .thenReturn(orderedArtifacts(artifact("org.test", "required", "1.0", ""), optional));
+
+        assertEquals("PREFIX/required-1.0.jar", classpath(mojo));
+    }
+
+    @Test
+    @InjectMojo(goal = "build-classpath")
+    @MojoParameter(name = "excludeReactor", value = "true")
+    void testExcludeReactor(BuildClasspathMojo mojo) throws Exception {
+        MavenProject module = new MavenProject();
+        module.setGroupId("org.test");
+        module.setArtifactId("module");
+        module.setVersion("1.0");
+        module.setArtifact(artifact("org.test", "module", "1.0", ""));
+        when(session.getProjects()).thenReturn(Collections.singletonList(module));
+        when(project.getArtifacts())
+                .thenReturn(orderedArtifacts(
+                        artifact("org.test", "module", "1.0", ""), artifact("org.test", "external", "1.0", "")));
+
+        assertEquals("PREFIX/external-1.0.jar", classpath(mojo));
+    }
+
+    private String classpath(BuildClasspathMojo mojo) throws Exception {
+        mojo.setPrefix("PREFIX");
+        mojo.setFileSeparator("/");
+        mojo.setOutputProperty("classpath.property");
+        mojo.execute();
+        return project.getProperties().getProperty("classpath.property");
     }
 
     private static Artifact artifact(String groupId, String artifactId, String version, String classifier) {
