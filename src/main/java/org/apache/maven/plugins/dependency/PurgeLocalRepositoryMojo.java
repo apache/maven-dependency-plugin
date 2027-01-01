@@ -142,12 +142,13 @@ public class PurgeLocalRepositoryMojo extends AbstractMojo {
 
     /**
      * Comma-separated list of groupId:artifactId entries, which should be used to include artifacts for
-     * deletion/refresh. This is a command-line alternative to the <code>includes</code> parameter, since List
-     * parameters are not currently compatible with CLI specification.
+     * deletion/refresh. This is a command-line alternative to the <code>includes</code> parameter, which it
+     * overrides. On the command line, use <code>-Dinclude</code> or, since 3.12.0, <code>-Dincludes</code>;
+     * <code>-Dinclude</code> wins if both are set.
      *
      * @since 2.6
      */
-    @Parameter(property = "include")
+    @Parameter(property = "include", defaultValue = "${includes}")
     private String include;
 
     /**
@@ -158,10 +159,11 @@ public class PurgeLocalRepositoryMojo extends AbstractMojo {
 
     /**
      * Comma-separated list of groupId:artifactId entries, which should be used to exclude artifacts from
-     * deletion/refresh. This is a command-line alternative to the <code>excludes</code> parameter, since List
-     * parameters are not currently compatible with CLI specification.
+     * deletion/refresh. This is a command-line alternative to the <code>excludes</code> parameter, which it
+     * overrides. On the command line, use <code>-Dexclude</code> or, since 3.12.0, <code>-Dexcludes</code>;
+     * <code>-Dexclude</code> wins if both are set.
      */
-    @Parameter(property = "exclude")
+    @Parameter(property = "exclude", defaultValue = "${excludes}")
     private String exclude;
 
     /**
