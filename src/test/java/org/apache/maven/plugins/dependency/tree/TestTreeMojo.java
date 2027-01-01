@@ -46,6 +46,7 @@ import org.apache.maven.api.plugin.testing.MojoParameter;
 import org.apache.maven.api.plugin.testing.MojoTest;
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.execution.MavenSession;
+import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.plugins.dependency.testUtils.DependencyArtifactStubFactory;
 import org.apache.maven.plugins.dependency.testUtils.DirectDependencies;
 import org.apache.maven.project.DefaultProjectBuildingRequest;
@@ -60,9 +61,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -190,6 +194,35 @@ class TestTreeMojo {
                 "\"testGroupId:project:jar:1.0:compile\" -> \"testGroupId:snapshot:jar:2.0-SNAPSHOT:compile\""));
         assertTrue(findString(
                 contents, "\"testGroupId:project:jar:1.0:compile\" -> \"testGroupId:release:jar:1.0:compile\""));
+    }
+
+    @Test
+    @InjectMojo(goal = "tree")
+    @MojoParameter(name = "outputType", value = "jsn")
+    void testTreeUnknownOutputTypeWarnsAndUsesText(TreeMojo mojo) throws Exception {
+        Log log = mock(Log.class);
+        mojo.setLog(log);
+
+        List<String> contents = runTreeMojo(mojo);
+
+        verify(log)
+                .warn(
+                        "Unknown outputType 'jsn', using text. Accepted values are: text, dot, graphml, tgf, json, mermaid");
+        assertEquals("testGroupId:project:jar:1.0:compile", contents.get(0));
+    }
+
+    @Test
+    @InjectMojo(goal = "tree")
+    void testTreeKnownOutputTypesDoNotWarn(TreeMojo mojo) throws Exception {
+        Log log = mock(Log.class);
+        mojo.setLog(log);
+
+        for (String outputType : Arrays.asList("text", "dot", "graphml", "tgf", "json", "mermaid")) {
+            setVariableValueToObject(mojo, "outputType", outputType);
+            runTreeMojo(mojo);
+        }
+
+        verify(log, never()).warn(any(CharSequence.class));
     }
 
     /**

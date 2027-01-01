@@ -27,6 +27,7 @@ import java.io.Writer;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -71,6 +72,8 @@ import org.eclipse.aether.resolution.ArtifactResult;
 @Mojo(name = "tree", requiresDependencyCollection = ResolutionScope.TEST, threadSafe = true)
 public class TreeMojo extends AbstractMojo {
     // fields -----------------------------------------------------------------
+
+    private static final List<String> OUTPUT_TYPES = Arrays.asList("text", "dot", "graphml", "tgf", "json", "mermaid");
 
     /**
      * The Maven project.
@@ -255,6 +258,11 @@ public class TreeMojo extends AbstractMojo {
         if (isSkip()) {
             getLog().info("Skipping plugin execution");
             return;
+        }
+
+        if (outputType != null && !OUTPUT_TYPES.contains(outputType)) {
+            getLog().warn("Unknown outputType '" + outputType + "', using text. Accepted values are: "
+                    + String.join(", ", OUTPUT_TYPES));
         }
 
         try {
