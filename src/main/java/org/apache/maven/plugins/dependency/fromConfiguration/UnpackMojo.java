@@ -145,6 +145,16 @@ public class UnpackMojo extends AbstractFromConfigurationMojo {
     private boolean ignorePermissions;
 
     /**
+     * Encoding of artifacts, used for the file names in zip based archives.
+     *
+     * Can also be set for a single {@code artifactItem}, which then takes precedence.
+     *
+     * @since 3.12.0
+     */
+    @Parameter(property = "mdep.unpack.encoding")
+    private String encoding;
+
+    /**
      * {@code FileMapper} to be used for rewriting each target path, or {@code null} if no rewriting shall happen.
      *
      * @since 3.1.2
@@ -242,7 +252,7 @@ public class UnpackMojo extends AbstractFromConfigurationMojo {
                 artifactItem.getExcludes(),
                 useDefaultExcludes,
                 artifactItem.getOverWriteFiles() != null ? artifactItem.getOverWriteFiles() : overWriteFiles,
-                artifactItem.getEncoding(),
+                artifactItem.getEncoding() != null ? artifactItem.getEncoding() : encoding,
                 ignorePermissions,
                 artifactItem.getFileMappers(),
                 tracker,
