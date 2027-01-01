@@ -80,28 +80,34 @@ public abstract class AbstractDependencyFilterMojo extends AbstractDependencyMoj
     private static final Pattern EXPRESSION = Pattern.compile("\\$\\{([^}]+)}");
 
     /**
-     * Overwrite release artifacts.
+     * Overwrite release artifacts. On the command line, use <code>-DoverWriteReleases</code> or, since 3.12.0,
+     * <code>-Dmdep.overWriteReleases</code>; <code>-DoverWriteReleases</code> wins if both are set. The
+     * default is false.
      *
      * @since 1.0
      */
-    @Parameter(property = "overWriteReleases", defaultValue = "false")
+    @Parameter(property = "overWriteReleases", defaultValue = "${mdep.overWriteReleases}")
     protected boolean overWriteReleases;
 
     /**
-     * Overwrite snapshot artifacts.
+     * Overwrite snapshot artifacts. On the command line, use <code>-DoverWriteSnapshots</code> or, since 3.12.0,
+     * <code>-Dmdep.overWriteSnapshots</code>; <code>-DoverWriteSnapshots</code> wins if both are set. The
+     * default is false.
      *
      * @since 1.0
      */
-    @Parameter(property = "overWriteSnapshots", defaultValue = "false")
+    @Parameter(property = "overWriteSnapshots", defaultValue = "${mdep.overWriteSnapshots}")
     protected boolean overWriteSnapshots;
 
     /**
-     * Overwrite artifacts that don't exist or are older than the source.
+     * Overwrite artifacts that don't exist or are older than the source. On the command line, use
+     * <code>-DoverWriteIfNewer</code> or, since 3.12.0, <code>-Dmdep.overWriteIfNewer</code>;
+     * <code>-DoverWriteIfNewer</code> wins if both are set. The default is true.
      *
      * @since 2.0
      */
-    @Parameter(property = "overWriteIfNewer", defaultValue = "true")
-    protected boolean overWriteIfNewer;
+    @Parameter(property = "overWriteIfNewer", defaultValue = "${mdep.overWriteIfNewer}")
+    protected boolean overWriteIfNewer = true;
 
     /**
      * If we should exclude transitive dependencies.
