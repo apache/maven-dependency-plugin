@@ -218,7 +218,7 @@ public class ResolvePluginsMojo extends AbstractDependencyMojo {
 
                     Set<Artifact> parents = new LinkedHashSet<>();
                     if (includeParents) {
-                        addParentArtifacts(pluginArtifact, true, parents);
+                        addParentArtifacts(pluginArtifact, parents);
                     }
 
                     if (!excludeTransitive) {
@@ -226,7 +226,7 @@ public class ResolvePluginsMojo extends AbstractDependencyMojo {
                                 resolverUtil.resolveDependencies(plugin, getDependencyFilter());
                         if (includeParents) {
                             for (Artifact artifact : pluginDependencies) {
-                                addParentArtifacts(artifact, false, parents);
+                                addParentArtifacts(artifact, parents);
                             }
                         }
                         for (Artifact artifact : pluginDependencies) {
@@ -280,30 +280,25 @@ public class ResolvePluginsMojo extends AbstractDependencyMojo {
     }
 
     /**
-     * Resolves the chain of parent poms of the given artifact and adds them to {@code parents}.
-     *
-     * @param plugin whether to look in the plugin repositories of the project instead of its dependency repositories
+     * Resolves the chain of parent poms of the given plugin, or of one of its dependencies, from the plugin
+     * repositories of the project and adds them to {@code parents}.
      */
-    private void addParentArtifacts(Artifact artifact, boolean plugin, Set<Artifact> parents)
+    private void addParentArtifacts(Artifact artifact, Set<Artifact> parents)
             throws MojoExecutionException, ArtifactResolutionException, ArtifactDescriptorException {
         String key = artifact.toString();
         List<Artifact> chain = parentChains.get(key);
         if (chain == null) {
-            chain = resolveParentChain(artifact, plugin);
+            chain = resolveParentChain(artifact);
             parentChains.put(key, chain);
         }
         parents.addAll(chain);
     }
 
-    private List<Artifact> resolveParentChain(Artifact artifact, boolean plugin)
+    private List<Artifact> resolveParentChain(Artifact artifact)
             throws MojoExecutionException, ArtifactResolutionException, ArtifactDescriptorException {
         // scope system: a local file, which may have no POM in any repository
         if (artifact.getProperty(ArtifactProperties.LOCAL_PATH, null) != null
-                && !resolverUtil.isPomAvailable(
-                        artifact,
-                        plugin
-                                ? getProject().getRemotePluginRepositories()
-                                : getProject().getRemoteProjectRepositories())) {
+                && !resolverUtil.isPomAvailable(artifact, getProject().getRemotePluginRepositories())) {
             return Collections.emptyList();
         }
         MavenProject current;
@@ -312,10 +307,7 @@ public class ResolvePluginsMojo extends AbstractDependencyMojo {
                     new DefaultProjectBuildingRequest(session.getProjectBuildingRequest());
             buildingRequest.setProcessPlugins(false);
             buildingRequest.setValidationLevel(VALIDATION_LEVEL_MINIMAL);
-            buildingRequest.setRemoteRepositories(
-                    plugin
-                            ? getProject().getPluginArtifactRepositories()
-                            : getProject().getRemoteArtifactRepositories());
+            buildingRequest.setRemoteRepositories(getProject().getPluginArtifactRepositories());
             current = projectBuilder
                     .build(RepositoryUtils.toArtifact(artifact), buildingRequest)
                     .getProject();
