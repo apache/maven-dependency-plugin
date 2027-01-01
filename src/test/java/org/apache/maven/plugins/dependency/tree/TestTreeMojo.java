@@ -46,6 +46,7 @@ import org.apache.maven.api.plugin.testing.MojoParameter;
 import org.apache.maven.api.plugin.testing.MojoTest;
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.execution.MavenSession;
+import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.plugins.dependency.testUtils.DependencyArtifactStubFactory;
 import org.apache.maven.plugins.dependency.testUtils.DirectDependencies;
@@ -60,6 +61,7 @@ import static org.apache.maven.api.plugin.testing.MojoExtension.setVariableValue
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
@@ -176,6 +178,32 @@ class TestTreeMojo {
                 Arrays.asList("testGroupId:release:jar:1.0:compile", "testGroupId:snapshot:jar:2.0-SNAPSHOT:compile");
 
         assertTrue(expectedNodes.containsAll(actualNodes));
+    }
+
+    @Test
+    @InjectMojo(goal = "tree")
+    @MojoParameter(name = "depth", value = "0")
+    void testTreeDepthZeroShowsOnlyTheProject(TreeMojo mojo) throws Exception {
+        List<String> contents = runTreeMojo(mojo);
+
+        assertEquals(Collections.singletonList("testGroupId:project:jar:1.0:compile"), contents);
+        assertEquals(2, mojo.getDependencyGraph().getChildren().size(), "the collected graph is complete");
+    }
+
+    @Test
+    @InjectMojo(goal = "tree")
+    @MojoParameter(name = "depth", value = "1")
+    void testTreeDepthOneShowsDirectDependencies(TreeMojo mojo) throws Exception {
+        assertEquals(3, runTreeMojo(mojo).size());
+    }
+
+    @Test
+    @InjectMojo(goal = "tree")
+    @MojoParameter(name = "depth", value = "-1")
+    void testTreeNegativeDepthFails(TreeMojo mojo) {
+        MojoExecutionException e = assertThrows(MojoExecutionException.class, () -> runTreeMojo(mojo));
+
+        assertEquals("The depth parameter must not be negative, but is -1", e.getMessage());
     }
 
     /**
